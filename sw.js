@@ -1,5 +1,5 @@
 // Đổi số phiên bản mỗi khi sửa index.html để máy đã cài nhận bản mới chắc chắn.
-const CACHE = 'thu-chi-v2';
+const CACHE = 'thu-chi-v3';
 const SHELL = [
   './',
   './index.html',

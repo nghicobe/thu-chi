@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Thu Chi</title>
 <meta name="description" content="Ghi thu chi nhanh, lưu vào Google Sheets hoặc Excel OneDrive">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0a0e16">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
@@ -18,184 +18,219 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <style>
   :root {
-    --bg: #000;
-    --card: #15171c;
-    --key: #23262e;
-    --press: #3a3e49;
-    --line: #2a2d35;
-    --text: #f5f6f8;
-    --muted: #9ba0ac;
-    --out: #ff9f8a;
-    --in: #b6d7a8;
-    --warn: #ffc857;
-    --tone: var(--out);
+    --bg: #0a0e16;
+    --card: #141a26;
+    --raise: #1e2636;
+    --press: #2b3549;
+    --line: #232c3d;
+    --text: #eef1f7;
+    --muted: #97a1b5;
+    --brand: #2f6bea;
+    --bar: #4d8dff;
+    --in: #45cf93;
+    --bad: #ff8a80;
+    --warn: #f5b84b;
     --key-h: 52px;
-    --num: ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  body[data-type="thu"] { --tone: var(--in); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
   html { background: var(--bg); -webkit-text-size-adjust: 100%; }
   body {
-    margin: 0; color: var(--text); overscroll-behavior: none;
-    font: 400 17px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0; background: var(--bg); color: var(--text); overscroll-behavior: none;
+    font: 400 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
   button, input { font: inherit; color: inherit; }
   button { border: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
-  :focus-visible { outline: 2px solid #8ab4ff; outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--bar); outline-offset: 2px; }
   h1, h2, p, ul { margin: 0; padding: 0; }
   ul { list-style: none; }
-  .num { font-family: var(--num); font-variant-numeric: tabular-nums; }
+  svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .num { font-variant-numeric: tabular-nums; }
 
   #app {
-    max-width: 480px; height: 100dvh; min-height: 520px; margin: 0 auto; display: flex; flex-direction: column;
-    padding: calc(env(safe-area-inset-top) + 8px) 16px 0;
+    max-width: 480px; height: 100dvh; min-height: 640px; margin: 0 auto; display: flex; flex-direction: column;
+    padding: calc(env(safe-area-inset-top) + 10px) 16px 0;
   }
-  header { display: flex; align-items: flex-start; gap: 12px; flex: none; }
+  header { flex: none; display: flex; align-items: flex-start; gap: 12px; padding-bottom: 14px; }
   .bal { flex: 1; min-width: 0; }
   .bal .label { font-size: 14px; color: var(--muted); }
-  #balance { display: block; font-size: 32px; line-height: 1.15; font-weight: 700; overflow-wrap: anywhere; }
-  #status { display: block; padding: 3px 0; min-height: 28px; font-size: 14px; text-align: left; color: var(--muted); }
-  #status[data-s="wait"] { color: var(--warn); }
-  #status[data-s="bad"] { color: var(--out); }
-  #openCfg { width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; color: var(--muted); flex: none; }
-  #openCfg svg { width: 24px; height: 24px; }
+  #balance { display: block; font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  #status { display: flex; align-items: flex-start; gap: 7px; padding: 3px 0 0; min-height: 26px; font-size: 14px; text-align: left; color: var(--muted); }
+  #status::before { content: ""; flex: none; width: 7px; height: 7px; margin-top: 7px; border-radius: 50%; background: var(--in); }
+  #status[data-s="wait"]::before { background: var(--warn); }
+  #status[data-s="bad"]::before { background: var(--bad); }
+  #status[data-s="wait"], #status[data-s="bad"] { color: var(--text); }
+  #openCfg { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--card); display: grid; place-items: center; color: var(--muted); }
+  svg { width: 22px; height: 22px; }
 
   #entry { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .today { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; margin-top: 6px; }
-  .today > :first-child { margin-top: auto; }
-  .day { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0 5px; font-size: 14px; color: var(--muted); }
-  .rows li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding: 8px 0; border-top: 1px solid var(--line); }
-  .rows .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .rows small { display: block; font-size: 13px; color: var(--warn); }
-  .rows small.err { color: var(--out); }
-  .rows .num { font-weight: 600; white-space: nowrap; }
-  .rows .in { color: var(--in); }
-  .rows .acts { width: 100%; display: flex; gap: 8px; margin-top: 6px; }
-  .rows .acts button { min-height: 44px; padding: 0 14px; border-radius: 10px; background: var(--key); font-size: 15px; }
-
-  /* Dòng đang nhập nối tiếp ngay dưới sổ hôm nay */
-  .compose { flex: none; border-top: 2px solid var(--tone); }
-  .line { display: flex; align-items: center; gap: 12px; min-height: 64px; }
-  .seg { display: flex; flex: none; background: var(--card); border-radius: 22px; }
-  .seg button { min-width: 58px; min-height: 44px; padding: 0 14px; border-radius: 22px; color: var(--muted); font-weight: 600; }
-  .seg button[aria-pressed="true"] { background: var(--tone); color: #000; }
-  #amountBox { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 5px; color: var(--tone); }
-  #amountBox span { font-size: 22px; font-weight: 600; }
-  #amount { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: none; text-align: right; font-size: 42px; line-height: 1.2; font-weight: 700; caret-color: var(--tone); }
-  #amount.long { font-size: 32px; }
-  #amount.xlong { font-size: 23px; }
-  #amount::placeholder { color: #6b707c; opacity: 1; }
+  .seg { flex: none; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 12px; background: var(--card); }
+  .seg button { min-height: 42px; border-radius: 9px; font-weight: 600; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--press); color: var(--text); }
+  .amount { flex: 1; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #amountBox { display: flex; align-items: baseline; justify-content: center; gap: 6px; max-width: 100%; }
+  #amountBox span { font-size: 26px; color: var(--muted); }
+  #amount { width: 1.2ch; max-width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: none; text-align: center; font-size: 52px; line-height: 1.15; font-weight: 600; letter-spacing: -.02em; caret-color: var(--bar); }
+  #amount.long { font-size: 40px; }
+  #amount.xlong { font-size: 32px; }
+  #amount::placeholder { color: #66718a; opacity: 1; }
+  #after { min-height: 22px; font-size: 15px; color: var(--muted); }
   .shake { animation: shake .3s; }
   @keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
 
-  #reason { width: 100%; height: 44px; padding: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; outline: 0; background: none; font-size: 17px; }
+  .field { flex: none; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 12px; background: var(--card); color: var(--muted); }
+  .field:focus-within { box-shadow: inset 0 0 0 1.5px var(--bar); }
+  #reason { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; outline: 0; background: none; color: var(--text); }
   #reason::placeholder { color: var(--muted); opacity: 1; }
-  .chips { display: flex; gap: 8px; overflow-x: auto; margin: 2px -16px 12px; padding: 0 16px; scrollbar-width: none; }
+  .fields { flex: none; display: flex; gap: 8px; }
+  .fields .field:first-child { flex: 1; min-width: 0; }
+  .date { position: relative; color: var(--text); font-size: 15px; white-space: nowrap; }
+  .date svg { color: var(--muted); }
+  .date.past, .date.past svg { color: var(--bar); }
+  #date { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+  .chips { flex: none; display: flex; gap: 8px; overflow-x: auto; margin: 10px -16px; padding: 0 16px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
-  .chips button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 20px; background: var(--card); font-size: 15px; }
-  .chips button[aria-pressed="true"] { background: var(--text); color: #000; }
+  .chips button { flex: none; min-height: 38px; padding: 0 14px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--press); font-size: 15px; }
+  .chips button[aria-pressed="true"] { background: var(--press); }
 
-  .quick { display: grid; grid-template-columns: repeat(4, 1fr); }
-  .quick button { min-height: 44px; font-size: 16px; font-weight: 600; color: var(--muted); }
-  .pad { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: var(--key-h); gap: 6px; }
-  .pad button { border-radius: 12px; background: var(--key); font: 500 25px/1 var(--num); padding: 0; }
+  .quick { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .quick button { min-height: 40px; border-radius: 10px; background: var(--card); font-size: 15px; font-weight: 600; }
+  .pad { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: var(--key-h); margin: 4px 0; }
+  .pad button { border-radius: 12px; font-size: 26px; padding: 0; display: grid; place-items: center; }
   .pad button.small { font-size: 20px; }
-  .pad button:active, .chips button:active { background: var(--press); }
-  .quick button:active { color: var(--text); }
-  #save { grid-column: 4; grid-row: 2 / span 3; background: var(--tone); color: #000; font: 700 19px/1.2 var(--num); }
-  #save:disabled { opacity: .55; cursor: default; }
+  .pad button:active, .quick button:active, .chips button:active { background: var(--press); }
+  .pad svg { width: 26px; height: 26px; pointer-events: none; }
+  #save { flex: none; min-height: 52px; border-radius: 12px; background: var(--brand); color: #fff; font-size: 17px; font-weight: 600; }
+  #save:active { background: #2557c4; }
+  #save:disabled { opacity: .6; cursor: default; }
 
-  #month { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 0 24px; }
-  #month h1 { font-size: 24px; line-height: 1.2; }
-  .sums { display: flex; gap: 28px; margin: 10px 0 8px; font-size: 14px; color: var(--muted); }
-  .sums b { display: block; font-size: 19px; color: var(--text); }
-  #monthList .day { padding-top: 20px; color: var(--text); font-weight: 600; }
-  .empty { padding: 10px 0; color: var(--muted); }
+  #month { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -16px; padding: 0 16px 24px; }
+  #month h1 { font-size: 20px; font-weight: 600; margin: 4px 0 10px; }
+  .card { background: var(--card); border-radius: 14px; }
+  .sums { display: grid; grid-template-columns: 1fr 1fr; padding: 14px 16px; font-size: 14px; color: var(--muted); }
+  .sums div + div { padding-left: 16px; border-left: 1px solid var(--line); }
+  .sums b { display: block; font-size: 19px; font-weight: 600; color: var(--text); }
+  .chart { margin-top: 10px; padding: 14px 16px 10px; }
+  .chart .cap { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); }
+  .chart .cap b { font-weight: 600; color: var(--text); }
+  .bars { display: flex; align-items: flex-end; gap: 2px; height: 96px; margin-top: 12px; border-bottom: 1px solid var(--press); touch-action: pan-y; cursor: pointer; }
+  .bars i { flex: 1; min-width: 0; border-radius: 3px 3px 0 0; background: var(--bar); opacity: .5; pointer-events: none; }
+  .bars i.on { opacity: 1; }
+  .ticks { position: relative; height: 20px; margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .ticks span { position: absolute; transform: translateX(-50%); }
+  .day { display: flex; justify-content: space-between; gap: 12px; padding: 20px 2px 8px; font-size: 14px; color: var(--muted); }
+  .day span:first-child { color: var(--text); font-weight: 600; }
+  .rows { background: var(--card); border-radius: 14px; padding: 0 14px; }
+  .rows li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 56px; padding: 8px 0; }
+  .rows li + li { border-top: 1px solid var(--line); }
+  .rows .ico { flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--raise); color: var(--muted); display: grid; place-items: center; }
+  .rows .ico svg { width: 20px; height: 20px; }
+  .rows .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .rows small { display: block; font-size: 13px; color: var(--warn); }
+  .rows small.err { color: var(--bad); }
+  .rows .num { font-weight: 600; white-space: nowrap; }
+  .rows .in { color: var(--in); }
+  .rows .acts { width: 100%; display: flex; gap: 8px; margin-top: 8px; }
+  .rows .acts button { min-height: 44px; padding: 0 14px; border-radius: 10px; background: var(--press); font-size: 15px; }
+  .empty { padding: 20px 2px; color: var(--muted); }
 
-  nav { flex: none; display: grid; grid-template-columns: 1fr 1fr; margin-top: 6px; padding-bottom: max(env(safe-area-inset-bottom) - 12px, 4px); }
-  nav button { min-height: 46px; color: var(--muted); font-weight: 600; font-size: 16px; }
-  nav button[aria-current="page"] { color: var(--text); }
+  nav { flex: none; display: grid; grid-template-columns: 1fr 1fr; margin: 10px -16px 0; border-top: 1px solid var(--line); padding-bottom: max(env(safe-area-inset-bottom) - 14px, 4px); }
+  nav button { min-height: 52px; padding: 6px 0 2px; display: grid; justify-items: center; align-content: center; gap: 2px; color: var(--muted); font-size: 12px; font-weight: 500; }
+  nav button * { pointer-events: none; }
+  nav button[aria-current="page"] { color: var(--bar); }
 
   /* Cài đặt chiếm cả màn hình để không hở đáy trên iPhone */
   dialog { width: 100%; max-width: 480px; height: 100dvh; max-height: none; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 20px) 16px 24px; border: 0; background: var(--bg); color: var(--text); overflow-y: auto; }
-  dialog::backdrop { background: #000; }
-  dialog h1 { font-size: 28px; line-height: 1.2; margin-bottom: 6px; }
+  dialog::backdrop { background: var(--bg); }
+  dialog h1 { font-size: 24px; font-weight: 600; line-height: 1.25; margin-bottom: 6px; }
   dialog p { margin-bottom: 20px; color: var(--muted); }
-  dialog label { display: block; margin-bottom: 16px; }
-  dialog input { display: block; width: 100%; height: 50px; margin-top: 6px; padding: 0 12px; border: 1px solid #5a5f6b; border-radius: 10px; background: var(--card); font-size: 16px; }
+  dialog label { display: block; margin-bottom: 16px; font-size: 15px; }
+  dialog input { display: block; width: 100%; height: 50px; margin-top: 6px; padding: 0 14px; border: 1px solid #56627a; border-radius: 12px; background: var(--card); font-size: 16px; }
   dialog .row { display: flex; gap: 10px; }
-  dialog .row button { flex: 1; min-height: 52px; border-radius: 12px; background: var(--key); font-weight: 600; }
-  dialog .row button.go { background: var(--text); color: #000; }
-  dialog .row button:disabled { opacity: .55; }
+  dialog .row button { flex: 1; min-height: 52px; border-radius: 12px; background: var(--raise); font-weight: 600; }
+  dialog .row button.go { background: var(--brand); color: #fff; }
+  dialog .row button:disabled { opacity: .6; }
   #cfgMsg { min-height: 23px; color: var(--text); overflow-wrap: anywhere; }
-  #cfgMsg.err { color: var(--out); }
+  #cfgMsg.err { color: var(--bad); }
 
   #toast {
     position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 8px); transform: translate(-50%, -250%);
-    width: max-content; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 14px; background: var(--text); color: #000;
+    width: max-content; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 12px; background: var(--text); color: #0a0e16;
     font-size: 15px; font-weight: 600; text-align: center; transition: transform .25s; pointer-events: none; z-index: 5;
   }
   #toast.on { transform: translate(-50%, 0); }
 
-  @media (max-height: 740px) { :root { --key-h: 44px; } .line { min-height: 54px; } #balance { font-size: 27px; } .chips { margin-bottom: 4px; } }
+  @media (max-height: 740px) { :root { --key-h: 43px; } header { padding-bottom: 8px; } #balance { font-size: 24px; } .amount { min-height: 64px; } #amount { font-size: 42px; } .chips { margin-block: 6px; } nav { margin-top: 6px; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
-<body data-type="chi">
+<body>
 <div id="app">
   <header>
     <div class="bal">
-      <div class="label" id="balLabel">Còn lại</div>
+      <div class="label" >Số dư</div>
       <output class="num" id="balance">0 ₫</output>
       <button id="status" type="button">Đang tải…</button>
     </div>
     <button id="openCfg" type="button" aria-label="Cài đặt kết nối">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
     </button>
   </header>
 
   <form id="entry" novalidate autocomplete="off">
-    <div class="today" id="today"></div>
-    <div class="compose">
-      <div class="line">
-        <div class="seg" role="group" aria-label="Loại giao dịch">
-          <button type="button" data-type="chi" aria-pressed="true">Chi</button>
-          <button type="button" data-type="thu" aria-pressed="false">Thu</button>
-        </div>
-        <div id="amountBox">
-          <input class="num" id="amount" type="text" inputmode="none" enterkeyhint="next" autofocus placeholder="0" aria-label="Số tiền (VNĐ)">
-          <span aria-hidden="true">₫</span>
-        </div>
+    <div class="seg" role="group" aria-label="Loại giao dịch">
+      <button type="button" data-type="chi" aria-pressed="true">Khoản chi</button>
+      <button type="button" data-type="thu" aria-pressed="false">Khoản thu</button>
+    </div>
+    <div class="amount">
+      <div id="amountBox">
+        <input class="num" id="amount" type="text" inputmode="none" enterkeyhint="next" autofocus placeholder="0" aria-label="Số tiền (VNĐ)">
+        <span aria-hidden="true">₫</span>
       </div>
-      <input id="reason" type="text" maxlength="200" enterkeyhint="done" placeholder="Lý do" aria-label="Lý do">
+      <div class="num" id="after"></div>
+    </div>
+    <div class="fields">
+      <label class="field">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>
+        <input id="reason" type="text" maxlength="200" enterkeyhint="done" placeholder="Lý do" aria-label="Lý do">
+      </label>
+      <label class="field date" id="dateBox">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>
+        <span id="dateText">Hôm nay</span>
+        <input id="date" type="date" aria-label="Ngày của khoản này, để trống là hôm nay">
+      </label>
+    </div>
       <div class="chips" id="chips" role="group" aria-label="Lý do hay dùng"></div>
-      <div class="pad" id="pad" role="group" aria-label="Bàn phím số">
-        <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
-        <button type="button" data-k="del" class="small" aria-label="Xoá một số, giữ để xoá hết">⌫</button>
-        <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
-        <button id="save" type="submit">Lưu</button>
-        <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
-        <button type="button" data-k="000" class="small" aria-label="Thêm ba số 0">.000</button><button type="button" data-k="0">0</button><button type="button" data-k="00" class="small" aria-label="Thêm hai số 0">00</button>
-      </div>
       <div class="quick" id="quick" role="group" aria-label="Cộng nhanh số tiền">
         <button type="button" data-add="20000" aria-label="Cộng 20 nghìn">+20k</button>
         <button type="button" data-add="50000" aria-label="Cộng 50 nghìn">+50k</button>
         <button type="button" data-add="100000" aria-label="Cộng 100 nghìn">+100k</button>
         <button type="button" data-add="500000" aria-label="Cộng 500 nghìn">+500k</button>
       </div>
-    </div>
+      <div class="pad" id="pad" role="group" aria-label="Bàn phím số">
+        <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+        <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+        <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+        <button type="button" data-k="000" class="small" aria-label="Thêm ba số 0">.000</button><button type="button" data-k="0">0</button>
+        <button type="button" data-k="del" aria-label="Xoá một số, giữ để xoá hết"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-6-6zM12 10l4 4M16 10l-4 4"/></svg></button>
+      </div>
+      <button id="save" type="submit">Lưu khoản chi</button>
   </form>
 
   <section id="month" aria-labelledby="monthTitle" hidden>
     <h1 id="monthTitle"></h1>
-    <div class="sums"><div>Đã chi<b class="num" id="monthOut"></b></div><div>Đã thu<b class="num" id="monthIn"></b></div></div>
+    <div class="sums card"><div>Đã chi<b class="num" id="monthOut"></b></div><div>Đã thu<b class="num" id="monthIn"></b></div></div>
+    <div class="chart card" id="chart">
+      <div class="cap"><span>Chi theo ngày</span><b class="num" id="barLabel" aria-live="polite"></b></div>
+      <div class="bars" id="bars" role="img" aria-label="Biểu đồ số tiền chi từng ngày, số liệu chi tiết nằm trong danh sách bên dưới"></div>
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+    </div>
     <div id="monthList"></div>
   </section>
 
   <nav aria-label="Màn hình">
-    <button type="button" data-view="entry" aria-current="page">Nhập</button>
-    <button type="button" data-view="month">Cả tháng</button>
+    <button type="button" data-view="entry" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Ghi khoản mới</span></button>
+    <button type="button" data-view="month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Tổng quan</span></button>
   </nav>
 </div>
 
@@ -392,13 +427,73 @@
     return [...queue.reverse(), ...getCache().recent.map((t) => ({ ...t, day: dayOf(t) }))];
   }
 
-  // Số dư chạy theo số đang gõ để thấy ngay còn bao nhiêu nếu lưu khoản này.
   function renderBalance() {
-    const typing = $('entry').hidden ? 0 : Number(digits()) * (type === 'chi' ? -1 : 1);
     const waiting = allRows().filter((t) => t.pending && !t.error);
-    $('balLabel').textContent = typing ? 'Còn lại sau khoản này' : 'Còn lại';
-    $('balance').textContent = money(getCache().balance + waiting.reduce((sum, t) => sum + t.amount, 0) + typing);
+    const balance = getCache().balance + waiting.reduce((sum, t) => sum + t.amount, 0);
+    const typing = Number(digits()) * (type === 'chi' ? -1 : 1);
+    $('balance').textContent = money(balance);
+    $('after').textContent = typing ? 'Còn lại sau khi lưu ' + money(balance + typing) : '';
   }
+
+  // Biểu tượng theo từ khoá trong lý do, để lướt danh sách nhanh hơn.
+  const ICONS = [
+    ['nước|cà phê|cafe|trà|mixue|bingxue|toco|matcha|highland', 'M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 9h1.500a2.500 2.500 0 0 1 0 5H17M9 2v3M13 2v3'],
+    ['ăn|cơm|phở|bún|mì|mỳ|bánh|kfc|gà|lotteria|texas|jolibee|nem|xiên|quẩy|thịt|chợ', 'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5s1-6 3-6z'],
+    ['xe|xăng|taxi|grab|grap', 'M4 16v-4l2-6h12l2 6v4zM4 12h16M7 16v2M17 16v2'],
+    ['net|phim|game', 'M3 5h18v11H3zM9 20h6M12 16v4'],
+    ['điện thoại|nạp|mạng|sim|hosting|claude', 'M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2'],
+    ['trọ|nhà|điện|rác|hoá đơn|hóa đơn', 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6'],
+    ['mua|shopee|sắm|quà', 'M5 8h14l1 13H4zM9 10V6a3 3 0 0 1 6 0v4'],
+  ].map(([words, path]) => [words.split('|'), path]);
+  function icon(t) {
+    const name = ' ' + (t.reason || '').toLocaleLowerCase('vi').replace(/[^\p{L}\p{N}]+/gu, ' ') + ' ';
+    const hit = t.amount > 0 ? null : ICONS.find(([words]) => words.some((w) => name.includes(' ' + w + ' ')));
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    path.setAttribute('d', t.amount > 0 ? 'M12 4v14M6 12l6 6 6-6' : hit ? hit[1] : 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6');
+    svg.append(path);
+    const box = el('div', 'ico');
+    box.setAttribute('aria-hidden', 'true');
+    box.append(svg);
+    return box;
+  }
+
+  // Biểu đồ chi theo ngày: chạm hoặc rê để xem số của từng ngày.
+  let picked = '';
+  let spentByDay = [];
+  function renderChart(rows, today) {
+    const count = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 0)).getUTCDate();
+    spentByDay = Array.from({ length: count }, (_, i) => {
+      const day = today.slice(0, 8) + String(i + 1).padStart(2, '0');
+      return { day, spent: total(rows.filter((t) => t.day === day), -1) };
+    });
+    const max = Math.max(...spentByDay.map((d) => d.spent));
+    $('chart').hidden = !max;
+    if (!max) return;
+    if (!spentByDay.some((d) => d.day === picked)) picked = spentByDay.filter((d) => d.spent).pop().day;
+    $('bars').replaceChildren(...spentByDay.map((d) => {
+      const bar = el('i', d.day === picked ? 'on' : '');
+      bar.style.height = d.spent ? Math.max(3, (d.spent / max) * 100) + '%' : '0';
+      return bar;
+    }));
+    $('barLabel').textContent = dayName(picked) + ': ' + money(spentByDay.find((d) => d.day === picked).spent);
+    $('ticks').replaceChildren(...[1, 10, 20, count].map((n) => {
+      const tick = el('span', '', String(n));
+      tick.style.left = ((n - 0.5) / count) * 100 + '%';
+      return tick;
+    }));
+  }
+  function pickBar(e) {
+    const box = $('bars').getBoundingClientRect();
+    const i = Math.floor(((e.clientX - box.left) / box.width) * spentByDay.length);
+    const next = spentByDay[Math.min(Math.max(i, 0), spentByDay.length - 1)].day;
+    if (next === picked) return;
+    picked = next;
+    render();
+  }
+  $('bars').addEventListener('pointerdown', pickBar);
+  $('bars').addEventListener('pointermove', pickBar);
 
   function render() {
     const cfg = getCfg();
@@ -409,7 +504,7 @@
 
     const wait = waiting ? `${waiting} khoản chờ gửi` : '';
     let state = 'ok';
-    let text = `Đã chi ${money(total(rows.filter((t) => t.day.slice(0, 7) === today.slice(0, 7)), -1))} trong tháng ${Number(today.slice(5, 7))}`;
+    let text = 'Đã đồng bộ';
     if (!cfg) { state = 'bad'; text = 'Chưa nối bảng tính, chạm để cài đặt'; }
     else if (!navigator.onLine) { state = 'wait'; text = wait ? `Mất mạng, ${wait}` : 'Mất mạng'; }
     else if (lastError && !running) { state = 'bad'; text = lastError.message + (wait ? ` Còn ${wait}.` : ''); }
@@ -417,25 +512,21 @@
     $('status').dataset.s = state;
     $('status').textContent = text;
 
-    // Sổ phía trên dòng đang nhập: ngày gần nhất trước đó, rồi tới hôm nay.
-    const before = rows.map((t) => t.day).filter((d) => d && d < today).sort().pop();
-    $('today').replaceChildren(...[before, today].filter(Boolean).flatMap((day) => dayBlock(day, today, rows.filter((t) => t.day === day).reverse())));
-    $('today').scrollTop = $('today').scrollHeight;
-
     const month = rows.filter((t) => t.day.slice(0, 7) === today.slice(0, 7) || t.pending);
+    renderChart(month, today);
     $('monthTitle').textContent = 'Tháng ' + Number(today.slice(5, 7));
     $('monthOut').textContent = money(total(month, -1));
     $('monthIn').textContent = money(total(month, 1));
     const days = [...new Set(month.map((t) => t.day))].sort().reverse();
     $('monthList').replaceChildren(...days.flatMap((day) => dayBlock(day, today, month.filter((t) => t.day === day))));
-    if (!days.length) $('monthList').append(el('p', 'empty', 'Tháng này chưa có khoản nào. Khoản bạn lưu ở mục Nhập sẽ hiện tại đây.'));
+    if (!days.length) $('monthList').append(el('p', 'empty', 'Tháng này chưa có khoản nào. Khoản bạn lưu ở mục Ghi khoản mới sẽ hiện tại đây.'));
     if (!reasonEl.value) renderChips();
   }
 
   function dayBlock(day, today, rows) {
     const head = el('div', 'day');
     const spent = total(rows, -1);
-    head.append(el('span', '', day === today ? 'Hôm nay' : dayName(day)), el('span', 'num', rows.length ? (spent ? `chi ${money(spent)}` : '') : 'chưa có khoản nào'));
+    head.append(el('span', '', day === today ? 'Hôm nay' : dayName(day)), el('span', 'num', rows.length ? (spent ? money(-spent) : '') : ''));
     const list = el('ul', 'rows');
     list.append(...rows.map(rowView));
     return [head, list];
@@ -453,7 +544,7 @@
     const what = el('div', 'what', t.reason || 'Không ghi lý do');
     if (t.error) what.append(el('small', 'err', 'Lỗi: ' + t.error));
     else if (t.pending) what.append(el('small', '', 'Chờ gửi'));
-    li.append(what, el('div', 'num' + (t.amount > 0 ? ' in' : ''), t.amount > 0 ? signed(t.amount) : money(-t.amount)));
+    li.append(icon(t), what, el('div', 'num' + (t.amount > 0 ? ' in' : ''), signed(t.amount)));
     if (t.error) {
       const acts = el('div', 'acts');
       const retry = el('button', '', 'Gửi lại');
@@ -481,6 +572,9 @@
     const clean = raw.replace(/\D/g, '').replace(/^0+/, '');
     if (clean.length > MAX_DIGITS) return setAmount(clean.slice(0, MAX_DIGITS), caretFromEnd);
     amountEl.value = clean ? group(clean) : '';
+    // Ô rộng vừa đúng con số để ký hiệu ₫ nằm sát bên; dấu chấm hẹp bằng khoảng nửa chữ số.
+    const dots = amountEl.value.split('.').length - 1;
+    amountEl.style.width = Math.max(1, amountEl.value.length - dots) + dots * 0.45 + 0.15 + 'ch';
     amountEl.classList.toggle('long', amountEl.value.length > 9);
     amountEl.classList.toggle('xlong', amountEl.value.length > 11);
     renderBalance();
@@ -529,7 +623,6 @@
   let saving = false;
   function setType(next) {
     type = next;
-    document.body.dataset.type = next;
     document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === next)));
     renderChips();
     renderBalance();
@@ -557,7 +650,7 @@
     $('chips').scrollLeft = 0;
     markChip();
   }
-  const saveLabel = () => 'Lưu';
+  const saveLabel = () => (type === 'chi' ? 'Lưu khoản chi' : 'Lưu khoản thu');
   const markChip = () => [...$('chips').children].forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === reasonEl.value.trim())));
   document.querySelector('.seg').addEventListener('click', (e) => { if (e.target.dataset.type) setType(e.target.dataset.type); });
   $('chips').addEventListener('click', (e) => {
@@ -566,6 +659,22 @@
     markChip();
   });
   reasonEl.addEventListener('input', markChip);
+
+  // ---------- Ngày ----------
+  // Để trống nghĩa là hôm nay, tính tại lúc bấm Lưu.
+  let chosenDay = '';
+  const dayBefore = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') - n * 86400000).toISOString().slice(0, 10);
+  const shortDay = (day) => Number(day.slice(8)) + '/' + Number(day.slice(5, 7));
+  function setDay(day) {
+    const today = dayFmt.format(new Date());
+    chosenDay = day && day < today ? day : '';
+    $('date').max = today;
+    $('date').value = chosenDay || today;
+    $('dateText').textContent = !chosenDay ? 'Hôm nay' : chosenDay === dayBefore(today, 1) ? 'Hôm qua' : shortDay(chosenDay);
+    $('dateBox').classList.toggle('past', !!chosenDay);
+  }
+  $('date').addEventListener('change', () => setDay($('date').value));
+  $('date').addEventListener('click', () => { try { $('date').showPicker(); } catch { /* iOS tự mở bảng chọn ngày */ } });
 
   // ---------- Lưu ----------
   $('entry').addEventListener('submit', async (e) => {
@@ -583,7 +692,8 @@
     saving = true;
     saveBtn.disabled = true;
     saveBtn.textContent = 'Đang lưu…';
-    const item = { id: newId(), type, amount, reason: reasonEl.value.trim(), createdAt: new Date().toISOString() };
+    const item = { id: newId(), type, amount, reason: reasonEl.value.trim(), createdAt: chosenDay ? chosenDay + 'T12:00:00+07:00' : new Date().toISOString() };
+    const savedDay = chosenDay;
     try {
       // Ghi xuống máy trước khi gửi: tắt app hay rớt mạng giữa chừng cũng không mất.
       try {
@@ -593,6 +703,7 @@
         return;
       }
       setAmount('');
+      setDay('');
       reasonEl.value = '';
       reasonEl.blur();
       markChip();
@@ -601,7 +712,7 @@
         await Promise.race([sync(), new Promise((r) => setTimeout(r, BUTTON_WAIT_MS))]);
       }
       const left = getQueue().find((t) => t.id === item.id);
-      if (!left) toast('Đã lưu ' + signed(item.type === 'chi' ? -amount : amount));
+      if (!left) toast('Đã lưu ' + signed(item.type === 'chi' ? -amount : amount) + (savedDay ? ' vào ngày ' + shortDay(savedDay) : ''));
       else if (left.error) toast('Bảng tính từ chối giao dịch này, xem dòng báo lỗi');
       else toast('Đã lưu trên máy, sẽ tự gửi lại');
     } finally {
@@ -682,7 +793,7 @@
 
   // ---------- Khởi động ----------
   // iOS không cho web chạy ngầm, nên gửi lại khi mở app, quay lại app hoặc có mạng.
-  const wake = () => { if (document.visibilityState === 'visible') { if (getCfg()) sync(); else render(); } };
+  const wake = () => { if (document.visibilityState === 'visible') { setDay(chosenDay); if (getCfg()) sync(); else render(); } };
   addEventListener('online', wake);
   addEventListener('offline', render);
   addEventListener('pageshow', (e) => { if (e.persisted) wake(); });
@@ -690,6 +801,7 @@
   addEventListener('storage', render);
 
   setType('chi');
+  setDay('');
   setAmount('');
   render();
   amountEl.focus({ preventScroll: true });
