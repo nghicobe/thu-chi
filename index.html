@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thu Chi</title>
+<meta name="description" content="Ghi thu chi nhanh, lưu vào Google Sheets hoặc Excel OneDrive">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Thu Chi">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<style>
+  :root {
+    --bg: #000;
+    --card: #1c1c1e;
+    --key: #2c2c2e;
+    --key-press: #48484a;
+    --line: #38383a;
+    --text: #fff;
+    --muted: #a1a1a8;
+    --out: #ff6961;
+    --in: #30d158;
+    --warn: #ffb340;
+    --tone: var(--out);
+    --gap: 12px;
+    --key-h: 48px;
+  }
+  body[data-type="thu"] { --tone: var(--in); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 400 17px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    overscroll-behavior-y: none;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { border: 0; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  :focus-visible { outline: 2px solid #64a8ff; outline-offset: 2px; }
+  main {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 16px)
+             calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 16px);
+  }
+
+  header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: var(--gap); }
+  .bal { flex: 1; min-width: 0; }
+  .bal .label { font-size: 13px; color: var(--muted); }
+  .bal output { display: block; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .status {
+    background: none; padding: 4px 0; font-size: 13px; color: var(--muted); text-align: left;
+    display: flex; align-items: center; gap: 6px; min-height: 28px;
+  }
+  .status::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--dot, var(--muted)); }
+  .status[data-s="ok"] { --dot: var(--in); }
+  .status[data-s="wait"] { --dot: var(--warn); }
+  .status[data-s="bad"] { --dot: var(--out); color: var(--text); }
+  .gear { width: 44px; height: 44px; border-radius: 50%; background: var(--card); display: grid; place-items: center; flex: none; }
+  .gear svg { width: 22px; height: 22px; }
+
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); border-radius: 12px; padding: 3px; }
+  .seg button { min-height: 44px; border-radius: 9px; background: none; color: var(--muted); font-weight: 600; }
+  .seg button[aria-pressed="true"] { background: var(--tone); color: #000; }
+
+  .amount { display: flex; align-items: baseline; justify-content: center; gap: 6px; min-height: 69px; padding: 10px 0 8px; color: var(--tone); }
+  .amount span { font-size: 26px; font-weight: 600; }
+  .amount input {
+    width: 1.2ch; max-width: 100%; min-width: 0; flex: 0 1 auto; padding: 0; border: 0; outline: 0; background: none;
+    font-size: 44px; line-height: 1.15; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums;
+    caret-color: var(--tone);
+  }
+  .amount input.long { font-size: 30px; }
+  .amount input::placeholder { color: #636366; opacity: 1; }
+  .amount.shake { animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+
+  .quick, .pad { display: grid; gap: 7px; }
+  .quick { grid-template-columns: repeat(4, 1fr); margin-bottom: 7px; }
+  .quick button { min-height: 40px; border-radius: 10px; background: var(--card); font-weight: 600; font-size: 16px; }
+  .pad { grid-template-columns: repeat(3, 1fr); }
+  .pad button { height: var(--key-h); border-radius: 10px; background: var(--key); font-size: 24px; padding: 0; }
+  .pad button.small { font-size: 20px; }
+  .pad button:active, .quick button:active, .chips button:active { background: var(--key-press); }
+
+  #reason { width: 100%; height: 48px; margin-top: var(--gap); padding: 0 14px; border: 0; border-radius: 12px; background: var(--card); font-size: 17px; }
+  #reason::placeholder { color: var(--muted); opacity: 1; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; margin: 8px -16px 0; padding: 0 16px 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips button { flex: none; min-height: 38px; padding: 0 14px; border-radius: 19px; background: var(--card); font-size: 15px; }
+  .chips button[aria-pressed="true"] { background: var(--text); color: #000; }
+
+  .save { width: 100%; min-height: 52px; margin-top: var(--gap); border-radius: 14px; background: var(--tone); color: #000; font-weight: 700; font-size: 18px; }
+  .save:disabled { opacity: .55; cursor: default; }
+
+  h2 { font-size: 20px; margin: 28px 0 8px; }
+  .list { list-style: none; margin: 0; padding: 0; background: var(--card); border-radius: 14px; overflow: hidden; }
+  .list li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 11px 14px; }
+  .list li + li { border-top: 1px solid var(--line); }
+  .list .what { flex: 1; min-width: 0; }
+  .list .what b { display: block; font-weight: 500; overflow-wrap: anywhere; }
+  .list .what small { font-size: 13px; color: var(--muted); }
+  .list .what small.wait { color: var(--warn); }
+  .list .what small.err { color: var(--out); }
+  .list .money { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .list .money.in { color: var(--in); }
+  .list .acts { width: 100%; display: flex; gap: 8px; margin-top: 6px; }
+  .list .acts button { min-height: 40px; padding: 0 14px; border-radius: 10px; background: var(--key); font-size: 15px; }
+  .empty { color: var(--muted); background: var(--card); border-radius: 14px; padding: 18px 14px; margin: 0; }
+
+  dialog {
+    width: 100%; max-width: 480px; max-height: 92dvh; margin: auto auto 0; padding: 20px 16px calc(env(safe-area-inset-bottom) + 20px);
+    border: 0; border-radius: 18px 18px 0 0; background: var(--card); color: var(--text); overflow-y: auto;
+  }
+  dialog::backdrop { background: rgb(0 0 0 / .6); }
+  dialog h2 { margin: 0 0 6px; }
+  dialog p { margin: 0 0 16px; font-size: 15px; color: var(--muted); }
+  dialog label { display: block; font-size: 15px; margin-bottom: 14px; }
+  dialog input { display: block; width: 100%; height: 48px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #000; font-size: 16px; }
+  dialog .row { display: flex; gap: 10px; }
+  dialog .row button { flex: 1; min-height: 50px; border-radius: 12px; background: var(--key); font-weight: 600; }
+  dialog .row button.go { background: var(--text); color: #000; }
+  dialog .row button:disabled { opacity: .55; }
+  #cfgMsg { min-height: 20px; color: var(--text); overflow-wrap: anywhere; }
+  #cfgMsg.err { color: var(--out); }
+
+  #toast {
+    position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 10px); transform: translate(-50%, -160%);
+    width: max-content; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 22px; background: #f2f2f7; color: #000;
+    font-size: 15px; font-weight: 600; text-align: center; transition: transform .25s; pointer-events: none; z-index: 5;
+  }
+  #toast.on { transform: translate(-50%, 0); }
+
+  @media (max-height: 760px) {
+    :root { --gap: 9px; --key-h: 42px; }
+    .amount { min-height: 52px; padding: 4px 0; }
+    .amount input:not(.long) { font-size: 38px; }
+    .bal output { font-size: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, ::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body data-type="chi">
+<main>
+  <header>
+    <div class="bal">
+      <div class="label">Số dư hiện tại</div>
+      <output id="balance">0 ₫</output>
+      <button class="status" id="status" type="button">Đang tải…</button>
+    </div>
+    <button class="gear" id="openCfg" type="button" aria-label="Cài đặt kết nối">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
+    </button>
+  </header>
+
+  <form id="form" novalidate autocomplete="off">
+    <div class="seg" role="group" aria-label="Loại giao dịch">
+      <button type="button" data-type="chi" aria-pressed="true">− Chi</button>
+      <button type="button" data-type="thu" aria-pressed="false">+ Thu</button>
+    </div>
+
+    <div class="amount" id="amountBox">
+      <input id="amount" type="text" inputmode="none" enterkeyhint="next" autofocus placeholder="0" aria-label="Số tiền (VNĐ)">
+      <span aria-hidden="true">₫</span>
+    </div>
+
+    <div class="quick" id="quick" role="group" aria-label="Cộng nhanh số tiền">
+      <button type="button" data-add="20000" aria-label="Cộng 20 nghìn">20k</button>
+      <button type="button" data-add="50000" aria-label="Cộng 50 nghìn">50k</button>
+      <button type="button" data-add="100000" aria-label="Cộng 100 nghìn">100k</button>
+      <button type="button" data-add="500000" aria-label="Cộng 500 nghìn">500k</button>
+    </div>
+    <div class="pad" id="pad" role="group" aria-label="Bàn phím số">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button type="button" data-k="000" class="small" aria-label="Thêm ba số 0">.000</button><button type="button" data-k="0">0</button><button type="button" data-k="del" class="small" aria-label="Xoá một số, giữ để xoá hết">⌫</button>
+    </div>
+
+    <input id="reason" type="text" maxlength="200" enterkeyhint="done" placeholder="Lý do" aria-label="Lý do">
+    <div class="chips" id="chips" role="group" aria-label="Gợi ý lý do"></div>
+    <button class="save" id="save" type="submit">Lưu khoản chi</button>
+  </form>
+
+  <section aria-labelledby="recentTitle">
+    <h2 id="recentTitle">Giao dịch gần đây</h2>
+    <ul class="list" id="list" hidden></ul>
+    <p class="empty" id="empty">Chưa có giao dịch nào.</p>
+  </section>
+</main>
+
+<dialog id="cfg" aria-labelledby="cfgTitle">
+  <form id="cfgForm" autocomplete="off" novalidate>
+    <h2 id="cfgTitle">Kết nối bảng tính</h2>
+    <p>Dán link API và token của bạn. Hai giá trị này chỉ lưu trên máy này.</p>
+    <label>Link API
+      <input id="cfgUrl" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+    </label>
+    <label>Token
+      <input id="cfgToken" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
+    </label>
+    <p id="cfgMsg" role="status"></p>
+    <div class="row">
+      <button type="button" id="cfgClose">Đóng</button>
+      <button type="submit" class="go" id="cfgSave">Kiểm tra và lưu</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const TIMEOUT_MS = 25000;      // Apps Script khởi động nguội có thể mất hơn 10 giây
+  const BUTTON_WAIT_MS = 6000;   // sau mốc này nút Lưu mở lại, việc gửi tiếp tục chạy ngầm
+  const RETRY_MS = [5000, 15000, 30000, 60000];
+  const MAX_DIGITS = 12;
+  const KEYS = { cfg: 'thuchi.cfg', queue: 'thuchi.queue', cache: 'thuchi.cache' };
+  const REASONS = {
+    chi: ['Ăn uống', 'Cà phê', 'Đi chợ', 'Xăng xe', 'Mua sắm', 'Hoá đơn', 'Tiền nhà', 'Thuốc men', 'Giải trí'],
+    thu: ['Lương', 'Thưởng', 'Bán hàng', 'Được trả nợ', 'Hoàn tiền', 'Quà tặng'],
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const amountEl = $('amount');
+  const reasonEl = $('reason');
+  const saveBtn = $('save');
+
+  // ---------- Lưu trữ trên máy ----------
+  const read = (key, fallback) => {
+    try {
+      const value = JSON.parse(localStorage.getItem(key));
+      return value ?? fallback;
+    } catch {
+      return fallback;
+    }
+  };
+  const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+  const getCfg = () => read(KEYS.cfg, null);
+  const getQueue = () => {
+    const q = read(KEYS.queue, []);
+    return Array.isArray(q) ? q : [];
+  };
+  const getCache = () => read(KEYS.cache, { balance: 0, recent: [] });
+  const removeFromQueue = (ids) => write(KEYS.queue, getQueue().filter((t) => !ids.includes(t.id)));
+  const patchQueue = (id, patch) =>
+    write(KEYS.queue, getQueue().map((t) => (t.id === id ? { ...t, ...patch } : t)));
+
+  // ---------- Định dạng ----------
+  const group = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const money = (n) => (n < 0 ? '−' : '') + group(Math.abs(Math.round(n))) + ' ₫';
+  const signed = (n) => (n < 0 ? '−' : '+') + group(Math.abs(Math.round(n))) + ' ₫';
+  const timeFmt = new Intl.DateTimeFormat('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
+  });
+  const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const when = (iso) => {
+    const d = new Date(iso);
+    if (!iso || Number.isNaN(d.getTime())) return '';
+    const parts = Object.fromEntries(timeFmt.formatToParts(d).map((p) => [p.type, p.value]));
+    const clock = `${parts.hour}:${parts.minute}`;
+    return dayFmt.format(d) === dayFmt.format(new Date()) ? `Hôm nay ${clock}` : `${parts.day}/${parts.month} ${clock}`;
+  };
+  // Bảng theo tháng chỉ có ngày, không có giờ.
+  const whenDay = (day) => (day === dayFmt.format(new Date()) ? 'Hôm nay' : day.slice(8) + '/' + day.slice(5, 7));
+  const newId = () => {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+  };
+
+  // ---------- Gọi API ----------
+  class ApiError extends Error {
+    constructor(kind, message) { super(message); this.kind = kind; }
+  }
+
+  async function callApi(cfg, payload) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+    let text;
+    try {
+      // text/plain giúp trình duyệt không gửi preflight OPTIONS, thứ mà Apps Script không trả lời được.
+      const res = await fetch(cfg.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, token: cfg.token }),
+        signal: ctrl.signal,
+        redirect: 'follow',
+        credentials: 'omit',
+        cache: 'no-store',
+      });
+      text = await res.text();
+    } catch {
+      if (ctrl.signal.aborted) throw new ApiError('timeout', 'Máy chủ phản hồi quá lâu.');
+      if (!navigator.onLine) throw new ApiError('network', 'Máy đang mất mạng.');
+      throw new ApiError('network', 'Không gọi được API. Kiểm tra mạng, link API và quyền truy cập "Anyone" (lỗi CORS).');
+    } finally {
+      clearTimeout(timer);
+    }
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new ApiError('server', 'Link API trả về trang web, không phải dữ liệu. Kiểm tra lại link (Google phải kết thúc bằng /exec).');
+    }
+    if (data && data.ok === true && Number.isFinite(data.balance) && Array.isArray(data.recent)) return data;
+    const message = (data && data.error) || 'API trả về dữ liệu không đúng định dạng.';
+    const code = data && data.code;
+    throw new ApiError(code === 'UNAUTHORIZED' ? 'auth' : code === 'INVALID' ? 'invalid' : 'server', message);
+  }
+
+  // ---------- Đồng bộ: chỉ một lượt chạy tại một thời điểm ----------
+  let running = null;
+  let runAgain = false;
+  let lastError = null;
+  let retryTimer = 0;
+  let retryCount = 0;
+
+  function accept(data) {
+    // Giao dịch đã có trên bảng tính (kể cả khi phản hồi trước bị mất) thì bỏ khỏi hàng chờ.
+    write(KEYS.cache, { balance: data.balance, recent: data.recent });
+    removeFromQueue(data.recent.map((t) => t.id).filter(Boolean));
+    render();
+  }
+
+  async function runSync() {
+    const cfg = getCfg();
+    if (!cfg) return;
+    if (!navigator.onLine) throw new ApiError('network', 'Máy đang mất mạng.');
+    let posted = false;
+    for (;;) {
+      const item = getQueue().find((t) => !t.error);
+      if (!item) break;
+      try {
+        const data = await callApi(cfg, {
+          action: 'add', id: item.id, type: item.type, amount: item.amount, reason: item.reason, createdAt: item.createdAt,
+        });
+        removeFromQueue([item.id]);
+        accept(data);
+        posted = true;
+      } catch (err) {
+        if (err.kind !== 'invalid') throw err;
+        patchQueue(item.id, { error: err.message });
+        render();
+      }
+    }
+    if (!posted) accept(await callApi(cfg, { action: 'summary' }));
+  }
+
+  function sync() {
+    if (running) {
+      runAgain = true;
+      return running;
+    }
+    clearTimeout(retryTimer);
+    running = (async () => {
+      do {
+        runAgain = false;
+        try {
+          await runSync();
+          lastError = null;
+          retryCount = 0;
+        } catch (err) {
+          lastError = err instanceof ApiError ? err : new ApiError('server', String(err && err.message || err));
+          break;
+        }
+      } while (runAgain);
+    })().finally(() => {
+      running = null;
+      if (lastError && lastError.kind !== 'auth' && getQueue().some((t) => !t.error)) {
+        retryTimer = setTimeout(sync, RETRY_MS[Math.min(retryCount++, RETRY_MS.length - 1)]);
+      }
+      render();
+    });
+    render();
+    return running;
+  }
+
+  // ---------- Hiển thị ----------
+  function render() {
+    const cache = getCache();
+    const queue = getQueue();
+    const waiting = queue.filter((t) => !t.error);
+    const cfg = getCfg();
+
+    $('balance').textContent = money(cache.balance + waiting.reduce((sum, t) => sum + (t.type === 'chi' ? -t.amount : t.amount), 0));
+
+    const status = $('status');
+    const suffix = waiting.length ? ` · ${waiting.length} giao dịch chờ gửi` : '';
+    let state = 'ok';
+    let text = 'Đã đồng bộ';
+    if (!cfg) { state = 'bad'; text = 'Chưa kết nối bảng tính. Chạm để cài đặt' + suffix; }
+    else if (running) { state = 'wait'; text = 'Đang đồng bộ…'; }
+    else if (!navigator.onLine) { state = 'wait'; text = 'Mất mạng' + suffix; }
+    else if (lastError) { state = 'bad'; text = lastError.message + suffix; }
+    else if (waiting.length) { state = 'wait'; text = suffix.slice(3); }
+    status.dataset.s = state;
+    status.textContent = text;
+
+    const rows = [
+      ...queue.map((t) => ({ ...t, amount: t.type === 'chi' ? -t.amount : t.amount, time: t.createdAt, pending: true })).reverse(),
+      ...cache.recent,
+    ];
+    $('list').hidden = !rows.length;
+    $('empty').hidden = !!rows.length;
+    $('list').replaceChildren(...rows.map(rowView));
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function rowView(t) {
+    const li = el('li');
+    const what = el('div', 'what');
+    what.append(el('b', '', t.reason || 'Không ghi lý do'));
+    const note = [t.day ? whenDay(t.day) : when(t.time)];
+    if (t.error) note.push('Lỗi: ' + t.error);
+    else if (t.pending) note.push('Chờ gửi');
+    what.append(el('small', t.error ? 'err' : t.pending ? 'wait' : '', note.filter(Boolean).join(' · ')));
+    li.append(what, el('div', 'money' + (t.amount > 0 ? ' in' : ''), signed(t.amount)));
+    if (t.error) {
+      const acts = el('div', 'acts');
+      const retry = el('button', '', 'Gửi lại');
+      const drop = el('button', '', 'Bỏ giao dịch này');
+      retry.type = drop.type = 'button';
+      retry.onclick = () => { patchQueue(t.id, { error: undefined }); sync(); };
+      drop.onclick = () => { removeFromQueue([t.id]); render(); };
+      acts.append(retry, drop);
+      li.append(acts);
+    }
+    return li;
+  }
+
+  let toastTimer = 0;
+  function toast(message) {
+    $('toast').textContent = message;
+    $('toast').classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2600);
+  }
+
+  // ---------- Ô số tiền ----------
+  const digits = () => amountEl.value.replace(/\D/g, '').replace(/^0+/, '');
+  function setAmount(raw, caretFromEnd = 0) {
+    const clean = raw.replace(/\D/g, '').replace(/^0+/, '');
+    if (clean.length > MAX_DIGITS) return setAmount(clean.slice(0, MAX_DIGITS), caretFromEnd);
+    amountEl.value = clean ? group(clean) : '';
+    // Ô rộng vừa đúng con số để ký hiệu ₫ luôn nằm sát bên; dấu chấm hẹp bằng khoảng nửa chữ số.
+    const dots = amountEl.value.split('.').length - 1;
+    amountEl.style.width = Math.max(1, amountEl.value.length - dots) + dots * 0.5 + 0.2 + 'ch';
+    amountEl.classList.toggle('long', amountEl.value.length > 11);
+    if (document.activeElement === amountEl) {
+      let pos = amountEl.value.length;
+      for (let left = caretFromEnd; left > 0 && pos > 0; pos--) if (amountEl.value[pos - 1] !== '.') left--;
+      amountEl.setSelectionRange(pos, pos);
+    }
+  }
+  const append = (d) => { if ((digits() + d).length <= MAX_DIGITS) setAmount(digits() + d); };
+
+  amountEl.addEventListener('input', () => {
+    const after = amountEl.value.slice(amountEl.selectionStart).replace(/\D/g, '').length;
+    setAmount(amountEl.value, after);
+  });
+  amountEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); reasonEl.focus(); }
+  });
+
+  let holdTimer = 0;
+  let held = false;
+  $('pad').addEventListener('pointerdown', (e) => {
+    clearTimeout(holdTimer);
+    held = false;
+    if (e.target.dataset.k === 'del') holdTimer = setTimeout(() => { held = true; setAmount(''); }, 500);
+  });
+  for (const name of ['pointerup', 'pointercancel', 'pointerleave']) $('pad').addEventListener(name, () => clearTimeout(holdTimer));
+  $('pad').addEventListener('contextmenu', (e) => e.preventDefault());
+  $('pad').addEventListener('click', (e) => {
+    const k = e.target.dataset.k;
+    if (!k) return;
+    if (document.activeElement === reasonEl) reasonEl.blur();
+    if (k !== 'del') append(k);
+    else if (!held) setAmount(digits().slice(0, -1));
+    held = false;
+  });
+  $('quick').addEventListener('click', (e) => {
+    const add = Number(e.target.dataset.add);
+    if (!add) return;
+    const total = Number(digits()) + add;
+    if (String(total).length <= MAX_DIGITS) setAmount(String(total));
+  });
+
+  // ---------- Loại và lý do ----------
+  let type = 'chi';
+  let saving = false;
+  function setType(next) {
+    type = next;
+    document.body.dataset.type = next;
+    document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === next)));
+    $('chips').replaceChildren(...REASONS[next].map((r) => {
+      const b = el('button', '', r);
+      b.type = 'button';
+      return b;
+    }));
+    $('chips').scrollLeft = 0;
+    markChip();
+    if (!saving) saveBtn.textContent = saveLabel();
+  }
+  const saveLabel = () => (type === 'chi' ? 'Lưu khoản chi' : 'Lưu khoản thu');
+  const markChip = () => [...$('chips').children].forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === reasonEl.value.trim())));
+  document.querySelector('.seg').addEventListener('click', (e) => { if (e.target.dataset.type) setType(e.target.dataset.type); });
+  $('chips').addEventListener('click', (e) => {
+    if (e.target.tagName !== 'BUTTON') return;
+    reasonEl.value = reasonEl.value.trim() === e.target.textContent ? '' : e.target.textContent;
+    markChip();
+  });
+  reasonEl.addEventListener('input', markChip);
+
+  // ---------- Lưu ----------
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (saving) return;
+    const amount = Number(digits());
+    if (!amount) {
+      $('amountBox').classList.remove('shake');
+      void $('amountBox').offsetWidth;
+      $('amountBox').classList.add('shake');
+      toast('Nhập số tiền trước khi lưu');
+      amountEl.focus();
+      return;
+    }
+    saving = true;
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Đang lưu…';
+    const item = { id: newId(), type, amount, reason: reasonEl.value.trim(), createdAt: new Date().toISOString() };
+    try {
+      // Ghi xuống máy trước khi gửi: tắt app hay rớt mạng giữa chừng cũng không mất.
+      try {
+        write(KEYS.queue, [...getQueue(), item]);
+      } catch {
+        toast('Bộ nhớ trình duyệt không ghi được, giao dịch chưa được lưu');
+        return;
+      }
+      setAmount('');
+      reasonEl.value = '';
+      reasonEl.blur();
+      markChip();
+      render();
+      if (getCfg() && navigator.onLine) {
+        await Promise.race([sync(), new Promise((r) => setTimeout(r, BUTTON_WAIT_MS))]);
+      }
+      const left = getQueue().find((t) => t.id === item.id);
+      if (!left) toast('Đã lưu ' + signed(item.type === 'chi' ? -amount : amount));
+      else if (left.error) toast('Bảng tính từ chối giao dịch này, xem danh sách bên dưới');
+      else toast('Đã lưu trên máy, sẽ tự gửi lại');
+    } finally {
+      saving = false;
+      saveBtn.disabled = false;
+      saveBtn.textContent = saveLabel();
+      if (!$('cfg').open) amountEl.focus({ preventScroll: true });
+    }
+  });
+
+  // ---------- Cài đặt ----------
+  function openCfg() {
+    const cfg = getCfg() || { url: '', token: '' };
+    $('cfgUrl').value = cfg.url;
+    $('cfgToken').value = cfg.token;
+    $('cfgMsg').textContent = '';
+    $('cfgMsg').className = '';
+    $('cfg').showModal();
+  }
+  function checkUrl(value) {
+    let url;
+    try { url = new URL(value, location.href); } catch { return 'Link API không hợp lệ.'; }
+    if (!value.startsWith('/') && !/^https?:\/\//.test(value)) return 'Link API phải bắt đầu bằng https://';
+    const local = ['localhost', '127.0.0.1'].includes(url.hostname);
+    if (url.protocol !== 'https:' && !local) return 'Link API phải dùng https.';
+    if (url.hostname === 'script.google.com' && !url.pathname.endsWith('/exec')) return 'Link Google phải là link Web app, kết thúc bằng /exec.';
+    return '';
+  }
+  $('openCfg').onclick = openCfg;
+  $('cfgClose').onclick = () => $('cfg').close();
+  $('status').onclick = () => (!getCfg() || (lastError && lastError.kind === 'auth') ? openCfg() : sync());
+  $('cfgForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if ($('cfgSave').disabled) return;
+    const cfg = { url: $('cfgUrl').value.trim(), token: $('cfgToken').value.trim() };
+    const say = (text, bad) => { $('cfgMsg').textContent = text; $('cfgMsg').className = bad ? 'err' : ''; };
+    const problem = checkUrl(cfg.url) || (cfg.token ? '' : 'Chưa nhập token.');
+    if (problem) return say(problem, true);
+    $('cfgSave').disabled = true;
+    say('Đang kiểm tra…');
+    try {
+      if (running) await running;
+      const data = await callApi(cfg, { action: 'summary' });
+      write(KEYS.cfg, cfg);
+      lastError = null;
+      accept(data);
+      $('cfg').close();
+      toast('Đã kết nối bảng tính');
+      sync();
+    } catch (err) {
+      say(err.message, true);
+    } finally {
+      $('cfgSave').disabled = false;
+    }
+  });
+
+  // ---------- Khởi động ----------
+  // iOS không cho web chạy ngầm, nên gửi lại khi mở app, quay lại app hoặc có mạng.
+  const wake = () => { if (document.visibilityState === 'visible') { if (getCfg()) sync(); else render(); } };
+  addEventListener('online', wake);
+  addEventListener('offline', render);
+  addEventListener('pageshow', (e) => { if (e.persisted) wake(); });
+  document.addEventListener('visibilitychange', wake);
+  addEventListener('storage', render);
+
+  setType('chi');
+  setAmount('');
+  render();
+  amountEl.focus({ preventScroll: true });
+  wake();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((err) => console.warn('Service worker:', err));
+})();
+</script>
+</body>
+</html>
