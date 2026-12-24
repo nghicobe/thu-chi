@@ -1,13 +1,13 @@
 // Đổi số phiên bản mỗi khi sửa index.html để máy đã cài nhận bản mới chắc chắn.
-const CACHE = 'thu-chi-v8';
+const CACHE = 'thu-chi-v9';
 const SHELL = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
-  './icons/dong-180.png',
-  './icons/dong-192.png',
-  './icons/dong-512.png',
+  './icons/heo-180.png',
+  './icons/heo-192.png',
+  './icons/heo-512.png',
 ];
 
 self.addEventListener('install', (event) => {
