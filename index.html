@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Thu Chi</title>
 <meta name="description" content="Ghi thu chi nhanh, lưu vào Google Sheets hoặc Excel OneDrive">
-<meta name="theme-color" content="#4b3df0">
+<meta name="author" content="LV Nghĩa">
+<meta name="theme-color" content="#2733d1">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
@@ -15,7 +16,20 @@
 <meta name="apple-mobile-web-app-title" content="Thu Chi">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/dong-180.png">
+<link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/320x568-2.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/375x667-2.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/414x736-3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/375x812-3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/414x896-2.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/414x896-3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/390x844-3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/428x926-3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/393x852-3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/430x932-3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/402x874-3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/420x912-3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/440x956-3.png">
 <script>
   // Áp màu nền đã chọn trước khi vẽ trang để không bị nháy
   try { document.documentElement.dataset.theme = localStorage.getItem('thuchi.theme') || 'dark'; } catch { /* dùng nền tối */ }
@@ -254,10 +268,35 @@
   #toast.on { transform: translate(-50%, 0); }
 
   @media (max-height: 740px) { :root { --key-h: 44px; } .amount { height: 92px; } #amount { font-size: 46px; } .chips { margin-block: 7px; } }
+  /* Màn chào khi mở app */
+  #splash { position: fixed; inset: 0; z-index: 100; background: #2733d1; color: #fff; text-align: center; transition: opacity .32s ease, transform .32s ease, visibility 0s .32s; }
+  #splash.gone { opacity: 0; transform: scale(1.06); visibility: hidden; pointer-events: none; }
+  #splash svg { position: absolute; left: 50%; top: 42%; width: 160px; height: 160px; margin: -80px 0 0 -80px; overflow: visible; }
+  #splash .coin { animation: coin .62s .12s cubic-bezier(.3, 1.45, .55, 1) both; }
+  #splash b { position: absolute; left: 0; right: 0; top: calc(42% + 84px); font-size: 34px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; animation: rise .45s .42s ease-out both; }
+  #splash p { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 34px); margin: 0; font-size: 15px; color: #cdd2ff; animation: rise .45s .62s ease-out both; }
+  #splash p strong { display: block; margin-top: 2px; font-size: 19px; font-weight: 600; color: #fff; }
+  @keyframes coin { from { transform: translateY(-420px); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  .author { margin: 18px 0 0; text-align: center; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+<div id="splash">
+  <svg viewBox="0 0 512 512" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round"><circle cx="226" cy="312" r="96" stroke-width="52"/><path d="M322 96v312" stroke-width="52"/><path d="M250 152h142" stroke-width="36"/></g><circle class="coin" cx="226" cy="312" r="46" fill="#ffce54"/></svg>
+  <b>Thu Chi</b>
+  <p>Tác giả <strong>LV Nghĩa</strong></p>
+</div>
+<script>
+  // Tách riêng để màn chào luôn tự đóng, kể cả khi phần còn lại của app gặp lỗi. Chạm để bỏ qua.
+  (() => {
+    const splash = document.getElementById('splash');
+    const close = () => splash.classList.add('gone');
+    setTimeout(close, 1900);
+    splash.addEventListener('click', close);
+  })();
+</script>
 <div id="wall" aria-hidden="true">
   <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice">
     <g fill="#fff" opacity=".7"><circle cx="40" cy="46" r="1.200"/><circle cx="122" cy="24" r="1"/><circle cx="196" cy="60" r="1.300"/><circle cx="262" cy="30" r="1"/><circle cx="238" cy="128" r="1"/><circle cx="374" cy="150" r="1.200"/><circle cx="18" cy="140" r="1"/></g>
@@ -367,6 +406,7 @@
   <form id="cfgForm" autocomplete="off" novalidate>
     <h1 id="cfgTitle">Cài đặt</h1>
     <p>Dán link API và token của bạn. Hai giá trị này chỉ lưu trên máy này.</p>
+    <button class="copy" id="cfgPaste" type="button">Dán kết nối đã chép</button>
     <label>Link API
       <input id="cfgUrl" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
     </label>
@@ -393,6 +433,7 @@
       <button type="button" id="cfgClose">Đóng</button>
       <button type="submit" class="go" id="cfgSave">Kiểm tra và lưu</button>
     </div>
+    <p class="author">Thu Chi, tác giả LV Nghĩa</p>
   </form>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1077,10 +1118,23 @@
     if (!cfg) return say('Nối bảng tính trước, rồi mới chép được.');
     try {
       await navigator.clipboard.writeText(JSON.stringify(cfg));
-      say('Đã chép. Mở app Hôm nay ăn gì và bấm "Dán từ app Thu Chi".');
+      say('Đã chép kết nối. Mở app cần nối và bấm nút dán.');
     } catch {
       say('Máy không cho chép tự động. Hãy chép link API và token ở trên.');
     }
+  };
+  $('cfgPaste').onclick = async () => {
+    try {
+      const cfg = JSON.parse(await navigator.clipboard.readText());
+      if (!cfg.url || !cfg.token) throw new Error('Thiếu link hoặc token');
+      $('cfgUrl').value = cfg.url;
+      $('cfgToken').value = cfg.token;
+    } catch {
+      $('cfgMsg').textContent = 'Chưa thấy kết nối để dán. Hãy bấm nút chép kết nối trước.';
+      $('cfgMsg').className = 'err';
+      return;
+    }
+    $('cfgForm').requestSubmit();
   };
   $('cfgClose').onclick = () => $('cfg').close();
   $('status').onclick = () => (!getCfg() || (lastError && lastError.kind === 'auth') ? openCfg() : sync());
