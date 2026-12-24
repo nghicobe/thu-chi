@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Thu Chi</title>
 <meta name="description" content="Ghi thu chi nhanh, lưu vào Google Sheets hoặc Excel OneDrive">
-<meta name="theme-color" content="#0c0d12">
+<meta name="theme-color" content="#4b3df0">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
@@ -16,21 +16,30 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<script>
+  // Áp màu nền đã chọn trước khi vẽ trang để không bị nháy
+  try { document.documentElement.dataset.theme = localStorage.getItem('thuchi.theme') || 'dark'; } catch { /* dùng nền tối */ }
+</script>
 <style>
   :root {
-    --bg: #0c0d12;
-    --card: #17191f;
-    --raise: #22252e;
-    --press: #333743;
-    --line: #262932;
-    --text: #f6f7fa;
-    --muted: #a0a5b3;
-    --brand: #3568ff;
-    --bar: #6f95ff;
-    --in: #4be3a4;
+    --bg: #0d0f18;
+    --card: #181b28;
+    --raise: #242838;
+    --press: #353b50;
+    --line: #282d3e;
+    --text: #f7f8fc;
+    --muted: #a6adc2;
+    --brand: #4a5cff;
+    --bar: #7d8bff;
+    --in: #3ddc97;
+    --out: #ff8b7a;
     --bad: #ff8a80;
-    --warn: #f5b84b;
+    --warn: #ffc04d;
     --key-h: 52px;
+  }
+  html[data-theme="light"] {
+    --bg: #f2f4fa; --card: #fff; --raise: #eef1f8; --press: #dce1ee; --line: #e8ebf3; --text: #171a2b; --muted: #5d6480;
+    --bar: #4a5cff; --in: #0a8754; --out: #d13f2c; --bad: #c4322b; --warn: #946000;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
@@ -49,28 +58,58 @@
 
   #home {
     max-width: 480px; height: 100dvh; margin: 0 auto; overflow-y: auto;
-    padding: calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 96px);
+    padding: 0 16px calc(env(safe-area-inset-bottom) + 100px);
   }
+  /* Dải màu giữ cho chữ trắng của thanh trạng thái iPhone luôn đọc được khi cuộn */
+  #home::before { content: ""; position: fixed; z-index: 1; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: #4b3df0; }
   svg { width: 22px; height: 22px; }
-  .hero { position: relative; padding: 20px; border-radius: 28px; color: #fff; background: radial-gradient(120% 140% at 100% 0, #14a3d6 0, transparent 55%), linear-gradient(150deg, #2c5bff, #1a35c4); }
+  .hero { --in: #4be3a4; --warn: #ffc04d; --bad: #ff9d94; position: relative; margin: 0 -16px; padding: calc(env(safe-area-inset-top) + 16px) 20px 22px; border-radius: 0 0 32px 32px; color: #fff; background: radial-gradient(90% 120% at 100% 100%, #e0459b 0, transparent 60%), linear-gradient(135deg, #4b3df0, #6a35e8 60%); }
   .hero .label { font-size: 15px; opacity: .9; }
   #balance { display: block; margin-right: 40px; font-size: 40px; line-height: 1.15; font-weight: 700; letter-spacing: -.025em; overflow-wrap: anywhere; }
   #status { display: flex; align-items: flex-start; gap: 7px; padding: 4px 0 0; min-height: 28px; font-size: 14px; text-align: left; }
   #status::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--in); }
   #status[data-s="wait"]::before { background: var(--warn); }
   #status[data-s="bad"]::before { background: var(--bad); }
-  #openCfg { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; background: rgb(255 255 255 / .16); display: grid; place-items: center; }
+  #openCfg { position: absolute; top: calc(env(safe-area-inset-top) + 14px); right: 16px; width: 44px; height: 44px; border-radius: 50%; background: rgb(255 255 255 / .16); display: grid; place-items: center; }
   .sums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; font-size: 14px; }
-  .sums div { padding: 10px 14px; border-radius: 18px; background: rgb(0 0 0 / .2); }
+  .sums div { padding: 10px 14px; border-radius: 18px; background: rgb(0 0 0 / .24); }
   .sums b { display: block; font-size: 17px; font-weight: 600; }
 
   .fab {
     position: fixed; left: 50%; bottom: calc(max(env(safe-area-inset-bottom), 12px) + 4px); transform: translateX(-50%); z-index: 1;
     display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 0 26px 0 20px; border-radius: 29px;
-    background: var(--text); color: #0c0d12; font-size: 17px; font-weight: 600; white-space: nowrap; box-shadow: 0 10px 30px rgb(0 0 0 / .55);
+    background: var(--brand); color: #fff; font-size: 17px; font-weight: 600; white-space: nowrap; box-shadow: 0 8px 24px rgb(40 30 160 / .45);
   }
   .fab svg { stroke-width: 2.4; }
-  .fab:active { background: #d5d9e4; }
+  .fab:active { background: #3a4ae0; }
+
+  .find-btn {
+    position: fixed; z-index: 1; bottom: calc(max(env(safe-area-inset-bottom), 12px) + 4px); right: max(16px, 50vw - 224px);
+    width: 58px; height: 58px; border-radius: 50%; background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / .35), inset 0 0 0 1px var(--press); display: grid; place-items: center;
+  }
+
+  /* Trang tìm theo ngày */
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top h1 { margin: 0; }
+  .round { width: 44px; height: 44px; border-radius: 50%; background: var(--raise); display: grid; place-items: center; }
+  .round:disabled { opacity: .35; cursor: default; }
+  .month-nav { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; }
+  .month-nav h2 { font-size: 18px; font-weight: 600; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 3px; text-align: center; }
+  .cal span { padding: 4px 0; font-size: 12px; color: var(--muted); }
+  .cal button { height: 48px; padding: 0; display: grid; align-content: center; justify-items: center; font-size: 16px; line-height: 1.2; border-radius: 14px; }
+  .cal button small { height: 15px; font-size: 11px; color: var(--muted); pointer-events: none; }
+  .cal button.today { box-shadow: inset 0 0 0 1.5px var(--bar); }
+  .cal button.mid { background: var(--raise); border-radius: 0; }
+  .cal button.pick { background: var(--brand); color: #fff; font-weight: 600; }
+  .cal button.pick small { color: #fff; }
+  .cal button:disabled { opacity: .35; cursor: default; }
+  #find .field { margin: 12px 0 0; background: var(--card); }
+  #find .field input { color: var(--text); height: 48px; margin: 0; padding: 0; border: 0; outline: 0; background: none; }
+  .sum-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; margin-top: 10px; }
+  .sum-line b { font-weight: 600; }
+  .sum-line button { flex: none; min-height: 44px; padding: 0 4px; color: var(--bar); font-weight: 600; }
+  #find p { margin: 0; }
 
   /* Bảng nhập trượt lên từ dưới, bấm nền tối hoặc vuốt xuống để đóng */
   #shade { position: fixed; inset: 0; z-index: 2; background: rgb(0 0 0 / .6); opacity: 0; pointer-events: none; transition: opacity .3s; }
@@ -83,19 +122,21 @@
   #shade.open { opacity: 1; pointer-events: auto; }
   .grab { display: grid; place-items: center; width: 100%; height: 28px; touch-action: none; }
   .grab::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: #565b69; }
-  #sheet .seg, #sheet .field, #sheet .quick button { background: var(--raise); }
+  #sheet .seg, #sheet .field, #sheet .quick button, .theme { background: var(--raise); }
 
   #entry { display: flex; flex-direction: column; }
   .seg { flex: none; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 24px; }
   .seg button { min-height: 42px; border-radius: 20px; font-weight: 600; color: var(--muted); }
-  .seg button[aria-pressed="true"] { background: var(--press); color: var(--text); }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--tone); }
+  #sheet { --tone: var(--out); }
+  #sheet[data-type="thu"] { --tone: var(--in); }
   .amount { flex: none; height: 118px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   #amountBox { display: flex; align-items: baseline; justify-content: center; gap: 6px; max-width: 100%; }
   #amountBox span { font-size: 26px; color: var(--muted); }
-  #amount { width: 1.2ch; max-width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: none; text-align: center; font-size: 56px; line-height: 1.15; font-weight: 700; letter-spacing: -.03em; caret-color: var(--bar); }
+  #amount { width: 1.2ch; max-width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: none; text-align: center; font-size: 56px; line-height: 1.15; font-weight: 700; letter-spacing: -.03em; color: var(--tone); caret-color: var(--bar); }
   #amount.long { font-size: 40px; }
   #amount.xlong { font-size: 32px; }
-  #amount::placeholder { color: #66718a; opacity: 1; }
+  #amount::placeholder { color: var(--muted); opacity: 1; }
   #after { min-height: 22px; font-size: 15px; color: var(--muted); }
   .shake { animation: shake .3s; }
   @keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
@@ -110,10 +151,14 @@
   .date svg { color: var(--muted); }
   .date.past, .date.past svg { color: var(--bar); }
   #date { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
-  .chips { flex: none; display: flex; gap: 8px; overflow-x: auto; margin: 10px -16px; padding: 0 16px; scrollbar-width: none; }
+  .chips { flex: none; display: flex; gap: 2px; overflow-x: auto; margin: 8px -16px; padding: 0 12px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
-  .chips button { flex: none; min-height: 38px; padding: 0 15px; border-radius: 19px; box-shadow: inset 0 0 0 1px var(--press); font-size: 15px; }
-  .chips button[aria-pressed="true"] { background: var(--press); }
+  .chips button { flex: none; width: 70px; padding: 6px 2px; display: grid; justify-items: center; gap: 5px; border-radius: 16px; font-size: 13px; line-height: 1.2; }
+  .chips button * { pointer-events: none; }
+  .chips button span { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chips button[aria-pressed="true"] { background: var(--raise); box-shadow: inset 0 0 0 1.5px var(--bar); }
+  .ico { flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--c); color: #fff; display: grid; place-items: center; }
+  .ico svg { width: 21px; height: 21px; }
 
   .quick { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .quick button { min-height: 40px; border-radius: 20px; font-size: 15px; font-weight: 600; }
@@ -123,26 +168,33 @@
   .pad button:active, .quick button:active, .chips button:active { background: var(--press); }
   .pad svg { width: 26px; height: 26px; pointer-events: none; }
   #save { flex: none; min-height: 56px; border-radius: 28px; background: var(--brand); color: #fff; font-size: 17px; font-weight: 600; }
-  #save:active { background: #2850d0; }
+  #save:active { background: #3a4ae0; }
   #save:disabled { opacity: .6; cursor: default; }
 
   #month h1 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; margin: 24px 2px 10px; }
   .card { background: var(--card); border-radius: 24px; }
-  .chart { padding: 18px 18px 12px; }
-  .chart .cap { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); }
-  .chart .cap b { font-weight: 600; color: var(--text); }
-  .bars { display: flex; align-items: flex-end; gap: 3px; height: 110px; margin-top: 14px; touch-action: pan-y; cursor: pointer; }
-  .bars i { flex: 1; min-width: 0; border-radius: 4px; background: #5f6886; pointer-events: none; }
-  .bars i.on { background: var(--bar); }
-  .ticks { position: relative; height: 20px; margin-top: 4px; font-size: 12px; color: var(--muted); }
-  .ticks span { position: absolute; transform: translateX(-50%); }
+  .chart { padding: 16px 18px; }
+  .chart + .chart { margin-top: 12px; }
+  .cap { display: flex; justify-content: space-between; gap: 12px; }
+  .cap h2 { font-size: 16px; font-weight: 600; }
+  .cap span { font-size: 14px; color: var(--muted); }
+  .bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 14px; text-align: center; font-size: 12px; color: var(--muted); }
+  .bars div { height: 118px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; }
+  .bars i { width: 100%; max-width: 30px; min-height: 4px; border-radius: 6px; background: var(--press); }
+  .bars li.on i { background: var(--bar); }
+  .bars li.on { color: var(--text); font-weight: 600; }
+  .bars p { margin-top: 6px; }
+  .cats li { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+  .cats .in-row { flex: 1; min-width: 0; }
+  .cats .in-row div { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+  .cats .in-row .num { font-weight: 600; }
+  .cats .track { display: block; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--raise); }
+  .cats .track i { display: block; height: 100%; min-width: 4px; border-radius: 3px; background: var(--c); }
   .day { display: flex; justify-content: space-between; gap: 12px; padding: 20px 2px 8px; font-size: 14px; color: var(--muted); }
   .day span:first-child { color: var(--text); font-weight: 600; }
   .rows { background: var(--card); border-radius: 24px; padding: 4px 16px; }
   .rows li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 62px; padding: 9px 0; }
   .rows li + li { border-top: 1px solid var(--line); }
-  .rows .ico { flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--raise); background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); display: grid; place-items: center; }
-  .rows .ico svg { width: 20px; height: 20px; }
   .rows .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .rows small { display: block; font-size: 13px; color: var(--warn); }
   .rows small.err { color: var(--bad); }
@@ -155,10 +207,14 @@
   /* Cài đặt chiếm cả màn hình để không hở đáy trên iPhone */
   dialog { width: 100%; max-width: 480px; height: 100dvh; max-height: none; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 20px) 16px 24px; border: 0; background: var(--bg); color: var(--text); overflow-y: auto; }
   dialog::backdrop { background: var(--bg); }
+  dialog::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: #4b3df0; }
   dialog h1 { font-size: 24px; font-weight: 600; line-height: 1.25; margin-bottom: 6px; }
   dialog p { margin-bottom: 20px; color: var(--muted); }
   dialog label { display: block; margin-bottom: 16px; font-size: 15px; }
   dialog input { display: block; width: 100%; height: 50px; margin-top: 6px; padding: 0 14px; border: 1px solid #56627a; border-radius: 16px; background: var(--card); font-size: 16px; }
+  .theme { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 6px 0 20px; padding: 4px; border-radius: 24px; }
+  .theme button { min-height: 42px; border-radius: 20px; font-weight: 600; color: var(--muted); }
+  .theme button[aria-pressed="true"] { background: var(--card); color: var(--text); }
   dialog .row { display: flex; gap: 10px; }
   dialog .row button { flex: 1; min-height: 54px; border-radius: 27px; background: var(--raise); font-weight: 600; }
   dialog .row button.go { background: var(--brand); color: #fff; }
@@ -168,7 +224,7 @@
 
   #toast {
     position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 8px); transform: translate(-50%, -250%);
-    width: max-content; max-width: calc(100vw - 32px); padding: 13px 20px; border-radius: 24px; background: var(--text); color: #0c0d12;
+    width: max-content; max-width: calc(100vw - 32px); padding: 13px 20px; border-radius: 24px; background: #171a2b; color: #fff; box-shadow: 0 6px 24px rgb(0 0 0 / .4);
     font-size: 15px; font-weight: 600; text-align: center; transition: transform .25s; pointer-events: none; z-index: 5;
   }
   #toast.on { transform: translate(-50%, 0); }
@@ -191,10 +247,13 @@
 
   <section id="month" aria-labelledby="monthTitle">
     <h1 id="monthTitle"></h1>
-    <div class="chart card" id="chart">
-      <div class="cap"><span>Chi theo ngày</span><b class="num" id="barLabel" aria-live="polite"></b></div>
-      <div class="bars" id="bars" role="img" aria-label="Biểu đồ số tiền chi từng ngày, số liệu chi tiết nằm trong danh sách bên dưới"></div>
-      <div class="ticks" id="ticks" aria-hidden="true"></div>
+    <div class="chart card">
+      <div class="cap"><h2>7 ngày gần đây</h2><span class="num" id="weekSum"></span></div>
+      <ul class="bars num" id="bars"></ul>
+    </div>
+    <div class="chart card" id="catCard">
+      <div class="cap"><h2>Tiền đi đâu</h2><span id="catNote"></span></div>
+      <ul class="cats" id="cats"></ul>
     </div>
     <div id="monthList"></div>
   </section>
@@ -203,6 +262,9 @@
 
 <button class="fab" id="openSheet" type="button">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ghi khoản mới
+</button>
+<button class="find-btn" id="openFind" type="button" aria-label="Xem và tìm theo ngày">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10V6H4v14h7M4 10h16M8 3v4M16 3v4M19.500 19.500 22 22"/><circle cx="17" cy="17" r="3.500"/></svg>
 </button>
 <div id="shade"></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-label="Ghi khoản mới">
@@ -248,9 +310,28 @@
   </form>
 </div>
 
+<dialog id="find" aria-labelledby="findTitle">
+  <div class="top">
+    <h1 id="findTitle">Tìm theo ngày</h1>
+    <button class="round" id="findClose" type="button" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="month-nav">
+    <button class="round" id="prevMonth" type="button" aria-label="Tháng trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 id="findMonth" aria-live="polite"></h2>
+    <button class="round" id="nextMonth" type="button" aria-label="Tháng sau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="cal num" id="cal"></div>
+  <label class="field">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.500-4.500"/></svg>
+    <input id="findText" type="search" enterkeyhint="search" placeholder="Tìm lý do, ví dụ: xăng" aria-label="Tìm theo lý do">
+  </label>
+  <div class="sum-line"><p class="num" id="findSum" aria-live="polite"></p><button id="findClear" type="button">Bỏ chọn</button></div>
+  <div id="findList"></div>
+</dialog>
+
 <dialog id="cfg" aria-labelledby="cfgTitle">
   <form id="cfgForm" autocomplete="off" novalidate>
-    <h1 id="cfgTitle">Kết nối bảng tính</h1>
+    <h1 id="cfgTitle">Cài đặt</h1>
     <p>Dán link API và token của bạn. Hai giá trị này chỉ lưu trên máy này.</p>
     <label>Link API
       <input id="cfgUrl" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
@@ -258,6 +339,11 @@
     <label>Token
       <input id="cfgToken" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
     </label>
+    <div id="themeLabel">Màu nền</div>
+    <div class="theme" id="theme" role="group" aria-labelledby="themeLabel">
+      <button type="button" data-theme="dark">Tối</button>
+      <button type="button" data-theme="light">Sáng</button>
+    </div>
     <p id="cfgMsg" role="status"></p>
     <div class="row">
       <button type="button" id="cfgClose">Đóng</button>
@@ -449,66 +535,82 @@
     $('after').textContent = typing ? 'Còn lại sau khi lưu ' + money(balance + typing) : '';
   }
 
-  // Biểu tượng theo từ khoá trong lý do, để lướt danh sách nhanh hơn.
-  const ICONS = [
-    ['nước|cà phê|cafe|trà|mixue|bingxue|toco|matcha|highland', 'M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 9h1.500a2.500 2.500 0 0 1 0 5H17M9 2v3M13 2v3', '#5cc8ff'],
-    ['ăn|cơm|phở|bún|mì|mỳ|bánh|kfc|gà|lotteria|texas|jolibee|nem|xiên|quẩy|thịt|chợ', 'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5s1-6 3-6z', '#ffa24d'],
-    ['xe|xăng|taxi|grab|grap', 'M4 16v-4l2-6h12l2 6v4zM4 12h16M7 16v2M17 16v2', '#7f9cff'],
-    ['net|phim|game', 'M3 5h18v11H3zM9 20h6M12 16v4', '#bd9bff'],
-    ['điện thoại|nạp|mạng|sim|hosting|claude', 'M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2', '#42dcb4'],
-    ['trọ|nhà|điện|rác|hoá đơn|hóa đơn', 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', '#ffd05c'],
-    ['mua|shopee|sắm|quà', 'M5 8h14l1 13H4zM9 10V6a3 3 0 0 1 6 0v4', '#ff86ab'],
-  ].map(([words, path, color]) => [words.split('|'), path, color]);
-  function icon(t) {
-    const name = ' ' + (t.reason || '').toLocaleLowerCase('vi').replace(/[^\p{L}\p{N}]+/gu, ' ') + ' ';
-    const hit = t.amount > 0 ? null : ICONS.find(([words]) => words.some((w) => name.includes(' ' + w + ' ')));
+  // Xếp nhóm theo từ khoá trong lý do. Nhóm đứng trước được ưu tiên.
+  const GROUPS = [
+    ['Đồ uống', '#1c93dc', 'nước|cà phê|cafe|trà|mixue|bingxue|toco|matcha|highland', 'M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 9h1.5a2.5 2.5 0 0 1 0 5H17M9 2v3M13 2v3'],
+    ['Ăn uống', '#ee6f2d', 'ăn|cơm|phở|bún|mì|mỳ|bánh|kfc|gà|lotteria|texas|jolibee|nem|xiên|quẩy|thịt|chợ', 'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5s1-6 3-6z'],
+    ['Đi lại', '#3f66f0', 'xe|xăng|taxi|grab|grap', 'M4 16v-4l2-6h12l2 6v4zM4 12h16M7 16v2M17 16v2'],
+    ['Giải trí', '#8d57ea', 'net|phim|game|giải trí', 'M3 5h18v11H3zM9 20h6M12 16v4'],
+    ['Điện thoại, mạng', '#0f9b8c', 'điện thoại|nạp|mạng|sim|hosting|claude|zalo', 'M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2'],
+    ['Nhà cửa', '#b87a00', 'trọ|nhà|điện|rác|hoá đơn|hóa đơn', 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6'],
+    ['Làm đẹp, sức khoẻ', '#d0459f', 'gội đầu|nail|cắt tóc|xăm|thuốc|thuốc men', 'M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z'],
+    ['Mua sắm', '#e0446a', 'mua|shopee|sắm|quà', 'M5 8h14l1 13H4zM9 10V6a3 3 0 0 1 6 0v4'],
+  ].map(([name, color, words, path]) => ({ name, color, words: words.split('|'), path }));
+  const OTHER = { name: 'Khác', color: '#737c94', path: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6' };
+  const INCOME = { name: 'Thu', color: '#149a63', path: 'M12 4v14M6 12l6 6 6-6' };
+  function groupOf(reason, isIn) {
+    if (isIn) return INCOME;
+    const text = ' ' + (reason || '').toLocaleLowerCase('vi').replace(/[^\p{L}\p{N}]+/gu, ' ') + ' ';
+    return GROUPS.find((g) => g.words.some((w) => text.includes(' ' + w + ' '))) || OTHER;
+  }
+  function icon(g) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     svg.setAttribute('viewBox', '0 0 24 24');
-    path.setAttribute('d', t.amount > 0 ? 'M12 4v14M6 12l6 6 6-6' : hit ? hit[1] : 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6');
+    path.setAttribute('d', g.path);
     svg.append(path);
     const box = el('div', 'ico');
     box.setAttribute('aria-hidden', 'true');
-    box.style.setProperty('--c', t.amount > 0 ? '#4be3a4' : hit ? hit[2] : '#a0a5b3');
+    box.style.setProperty('--c', g.color);
     box.append(svg);
     return box;
   }
 
-  // Biểu đồ chi theo ngày: chạm hoặc rê để xem số của từng ngày.
-  let picked = '';
-  let spentByDay = [];
-  function renderChart(rows, today) {
-    const count = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 0)).getUTCDate();
-    spentByDay = Array.from({ length: count }, (_, i) => {
-      const day = today.slice(0, 8) + String(i + 1).padStart(2, '0');
-      return { day, spent: total(rows.filter((t) => t.day === day), -1) };
-    });
-    const max = Math.max(...spentByDay.map((d) => d.spent));
-    $('chart').hidden = !max;
-    if (!max) return;
-    if (!spentByDay.some((d) => d.day === picked)) picked = spentByDay.filter((d) => d.spent).pop().day;
-    $('bars').replaceChildren(...spentByDay.map((d) => {
-      const bar = el('i', d.day === picked ? 'on' : '');
-      bar.style.height = d.spent ? Math.max(3, (d.spent / max) * 100) + '%' : '0';
-      return bar;
-    }));
-    $('barLabel').textContent = dayName(picked) + ': ' + money(spentByDay.find((d) => d.day === picked).spent);
-    $('ticks').replaceChildren(...[1, 10, 20, count].map((n) => {
-      const tick = el('span', '', String(n));
-      tick.style.left = ((n - 0.5) / count) * 100 + '%';
-      return tick;
+  const short = (n) => (n >= 1e6 ? (n / 1e6).toFixed(n < 1e7 ? 1 : 0).replace('.', ',').replace(',0', '') + 'tr' : n >= 1000 ? Math.round(n / 1000) + 'k' : String(n));
+  // Bảy ngày gần nhất trong tháng; đầu tháng thì hiện ngày 1 đến 7 vì app chỉ tải dữ liệu tháng này.
+  function renderWeek(rows, today) {
+    const last = Math.max(7, Number(today.slice(8)));
+    const days = Array.from({ length: 7 }, (_, i) => today.slice(0, 8) + String(last - 6 + i).padStart(2, '0'));
+    const spent = days.map((day) => total(rows.filter((t) => t.day === day), -1));
+    const max = Math.max(...spent, 1);
+    $('weekSum').textContent = money(spent.reduce((a, b) => a + b, 0));
+    $('bars').replaceChildren(...days.map((day, i) => {
+      const li = el('li', day === today ? 'on' : '');
+      const col = el('div', '', day > today ? '' : short(spent[i]));
+      const bar = el('i');
+      bar.style.height = (spent[i] / max) * 92 + 'px';
+      col.append(bar);
+      const dow = new Date(day + 'T00:00:00Z').getUTCDay();
+      li.append(col, el('p', '', day === today ? 'Nay' : dow ? 'T' + (dow + 1) : 'CN'));
+      return li;
     }));
   }
-  function pickBar(e) {
-    const box = $('bars').getBoundingClientRect();
-    const i = Math.floor(((e.clientX - box.left) / box.width) * spentByDay.length);
-    const next = spentByDay[Math.min(Math.max(i, 0), spentByDay.length - 1)].day;
-    if (next === picked) return;
-    picked = next;
-    render();
+
+  function renderGroups(rows) {
+    const sums = new Map();
+    for (const t of rows) if (t.amount < 0) {
+      const g = groupOf(t.reason);
+      sums.set(g, (sums.get(g) || 0) - t.amount);
+    }
+    const all = [...sums.values()].reduce((a, b) => a + b, 0);
+    const list = [...sums].sort((a, b) => (a[0] === OTHER) - (b[0] === OTHER) || b[1] - a[1]);
+    $('catCard').hidden = !all;
+    $('catNote').textContent = 'trong tháng';
+    $('cats').replaceChildren(...list.map(([g, sum]) => {
+      const li = el('li');
+      const box = el('div', 'in-row');
+      const line = el('div');
+      line.append(el('span', '', g.name + ' ' + Math.round((sum / all) * 100) + '%'), el('span', 'num', money(sum)));
+      const track = el('span', 'track');
+      const fill = el('i');
+      fill.style.setProperty('--c', g.color);
+      fill.style.width = (sum / all) * 100 + '%';
+      track.append(fill);
+      box.append(line, track);
+      li.append(icon(g), box);
+      return li;
+    }));
   }
-  $('bars').addEventListener('pointerdown', pickBar);
-  $('bars').addEventListener('pointermove', pickBar);
 
   function render() {
     const cfg = getCfg();
@@ -528,7 +630,8 @@
     $('status').textContent = text;
 
     const month = rows.filter((t) => t.day.slice(0, 7) === today.slice(0, 7) || t.pending);
-    renderChart(month, today);
+    renderWeek(month, today);
+    renderGroups(month);
     $('monthTitle').textContent = 'Tháng ' + Number(today.slice(5, 7));
     $('monthOut').textContent = money(total(month, -1));
     $('monthIn').textContent = money(total(month, 1));
@@ -559,7 +662,7 @@
     const what = el('div', 'what', t.reason || 'Không ghi lý do');
     if (t.error) what.append(el('small', 'err', 'Lỗi: ' + t.error));
     else if (t.pending) what.append(el('small', '', 'Chờ gửi'));
-    li.append(icon(t), what, el('div', 'num' + (t.amount > 0 ? ' in' : ''), signed(t.amount)));
+    li.append(icon(groupOf(t.reason, t.amount > 0)), what, el('div', 'num' + (t.amount > 0 ? ' in' : ''), signed(t.amount)));
     if (t.error) {
       const acts = el('div', 'acts');
       const retry = el('button', '', 'Gửi lại');
@@ -638,6 +741,7 @@
   let saving = false;
   function setType(next) {
     type = next;
+    $('sheet').dataset.type = next;
     document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === next)));
     renderChips();
     renderBalance();
@@ -658,19 +762,22 @@
     const known = new Set(often.map((r) => r.toLocaleLowerCase('vi')));
     const names = [...often, ...REASONS[type].filter((r) => !known.has(r.toLocaleLowerCase('vi')))].slice(0, 12);
     $('chips').replaceChildren(...names.map((r) => {
-      const b = el('button', '', r);
+      const b = el('button');
       b.type = 'button';
+      b.dataset.reason = r;
+      b.append(icon(groupOf(r, type === 'thu')), el('span', '', r));
       return b;
     }));
     $('chips').scrollLeft = 0;
     markChip();
   }
   const saveLabel = () => (type === 'chi' ? 'Lưu khoản chi' : 'Lưu khoản thu');
-  const markChip = () => [...$('chips').children].forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === reasonEl.value.trim())));
+  const markChip = () => [...$('chips').children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.reason === reasonEl.value.trim())));
   document.querySelector('.seg').addEventListener('click', (e) => { if (e.target.dataset.type) setType(e.target.dataset.type); });
   $('chips').addEventListener('click', (e) => {
-    if (e.target.tagName !== 'BUTTON') return;
-    reasonEl.value = reasonEl.value.trim() === e.target.textContent ? '' : e.target.textContent;
+    const reason = e.target.dataset.reason;
+    if (!reason) return;
+    reasonEl.value = reasonEl.value.trim() === reason ? '' : reason;
     markChip();
   });
   reasonEl.addEventListener('input', markChip);
@@ -743,7 +850,7 @@
     $('sheet').classList.toggle('open', open);
     $('shade').classList.toggle('open', open);
     $('sheet').inert = !open;
-    $('home').inert = $('openSheet').inert = open;
+    $('home').inert = $('openSheet').inert = $('openFind').inert = open;
     if (open) amountEl.focus({ preventScroll: true });
     else $('openSheet').focus({ preventScroll: true });
   }
@@ -762,6 +869,91 @@
     if (moved > 60) openSheet(false);
   });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('sheet').classList.contains('open')) openSheet(false); });
+
+  // ---------- Tìm theo ngày ----------
+  const find = { month: '', from: '', to: '', state: '', error: '' };
+  const oldMonths = new Map(); // tháng cũ đã tải trong lần mở app này
+  const thisMonth = () => dayFmt.format(new Date()).slice(0, 7);
+  const moveMonth = (month, n) => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)) - 1 + n, 1)).toISOString().slice(0, 7);
+  const plain = (text) => text.toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+
+  async function showMonth(month) {
+    Object.assign(find, { month, from: '', to: '', state: '', error: '' });
+    if (month === thisMonth() || oldMonths.has(month)) return renderFind();
+    find.state = 'loading';
+    renderFind();
+    try {
+      const cfg = getCfg();
+      if (!cfg) throw new ApiError('config', 'Chưa nối bảng tính.');
+      const data = await callApi(cfg, { action: 'summary', month, limit: 500 });
+      if (data.month !== month) throw new ApiError('server', 'Script trên Google Sheets là bản cũ, chưa xem được tháng trước. Cần deploy bản mới.');
+      oldMonths.set(month, data.recent.map((t) => ({ ...t, day: dayOf(t) })));
+      if (find.month === month) find.state = '';
+    } catch (err) {
+      if (find.month === month) Object.assign(find, { state: 'error', error: err.message });
+    }
+    if (find.month === month) renderFind();
+  }
+
+  function renderFind() {
+    const today = dayFmt.format(new Date());
+    const { month, from, to } = find;
+    const rows = month === thisMonth() ? allRows().filter((t) => t.day.startsWith(month)) : oldMonths.get(month) || [];
+    $('findMonth').textContent = 'Tháng ' + Number(month.slice(5)) + '/' + month.slice(0, 4);
+    $('nextMonth').disabled = month >= thisMonth();
+
+    const count = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0)).getUTCDate();
+    const lead = (new Date(month + '-01T00:00:00Z').getUTCDay() + 6) % 7;
+    const cells = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((name) => el('span', '', name));
+    for (let i = 1; i <= count; i++) {
+      const day = month + '-' + String(i).padStart(2, '0');
+      const spent = total(rows.filter((t) => t.day === day), -1);
+      const picked = day === from || day === to;
+      const b = el('button', (picked ? 'pick' : from && to && day > from && day < to ? 'mid' : '') + (day === today ? ' today' : ''), String(i));
+      b.type = 'button';
+      b.dataset.day = day;
+      b.disabled = day > today;
+      b.setAttribute('aria-pressed', String(picked));
+      b.append(el('small', '', spent ? short(spent) : ''));
+      if (i === 1) b.style.gridColumnStart = lead + 1;
+      cells.push(b);
+    }
+    $('cal').replaceChildren(...cells);
+
+    const words = plain($('findText').value.trim());
+    const hits = rows.filter((t) => (!from || (t.day >= from && t.day <= (to || from))) && plain(t.reason || '').includes(words));
+    const spent = total(hits, -1);
+    const got = total(hits, 1);
+    $('findClear').hidden = !from && !words;
+    const days = [...new Set(hits.map((t) => t.day))].sort().reverse();
+    if (find.state) {
+      $('findSum').textContent = '';
+      $('findList').replaceChildren(el('p', 'empty', find.state === 'loading' ? 'Đang tải…' : find.error));
+      return;
+    }
+    const span = !from ? 'Cả tháng' : to ? shortDay(from) + ' đến ' + shortDay(to) : dayName(from);
+    const sum = el('b', '', span);
+    $('findSum').replaceChildren(sum, ': ' + hits.length + ' khoản' + (spent ? ', chi ' + money(spent) : '') + (got ? ', thu ' + money(got) : ''));
+    $('findList').replaceChildren(...days.flatMap((day) => dayBlock(day, today, hits.filter((t) => t.day === day))));
+    if (!hits.length) $('findList').append(el('p', 'empty', words ? 'Không có khoản nào khớp. Thử từ ngắn hơn hoặc đổi tháng.' : 'Không có khoản nào trong khoảng này.'));
+  }
+
+  // Chạm lần một chọn một ngày, chạm ngày khác thành khoảng, chạm lần nữa chọn lại từ đầu.
+  $('cal').addEventListener('click', (e) => {
+    const day = e.target.dataset.day;
+    if (!day) return;
+    if (find.from && !find.to && day !== find.from) [find.from, find.to] = [find.from, day].sort();
+    else if (day === find.from && !find.to) find.from = '';
+    else [find.from, find.to] = [day, ''];
+    renderFind();
+  });
+  $('findText').addEventListener('input', renderFind);
+  $('findText').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('findText').blur(); });
+  $('findClear').onclick = () => { find.from = find.to = $('findText').value = ''; renderFind(); };
+  $('prevMonth').onclick = () => showMonth(moveMonth(find.month, -1));
+  $('nextMonth').onclick = () => showMonth(moveMonth(find.month, 1));
+  $('findClose').onclick = () => $('find').close();
+  $('openFind').onclick = () => { $('findText').value = ''; showMonth(thisMonth()); $('find').showModal(); $('find').scrollTop = 0; };
 
   // ---------- Cài đặt ----------
   /** Facebook, Messenger đổi link thành l.facebook.com/l.php?u=...; lấy lại link gốc. */
@@ -791,6 +983,13 @@
     if (url.hostname === 'script.google.com' && !url.pathname.endsWith('/exec')) return 'Link Google phải là link Web app, kết thúc bằng /exec.';
     return '';
   }
+  function setTheme(name) {
+    document.documentElement.dataset.theme = name;
+    try { localStorage.setItem('thuchi.theme', name); } catch { /* chỉ mất lựa chọn màu */ }
+    $('theme').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === name)));
+  }
+  $('theme').addEventListener('click', (e) => { if (e.target.dataset.theme) setTheme(e.target.dataset.theme); });
+  setTheme(document.documentElement.dataset.theme || 'dark');
   $('openCfg').onclick = openCfg;
   $('cfgClose').onclick = () => $('cfg').close();
   $('status').onclick = () => (!getCfg() || (lastError && lastError.kind === 'auth') ? openCfg() : sync());
