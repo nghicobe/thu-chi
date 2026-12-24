@@ -19,6 +19,11 @@
 <script>
   // Áp màu nền đã chọn trước khi vẽ trang để không bị nháy
   try { document.documentElement.dataset.theme = localStorage.getItem('thuchi.theme') || 'dark'; } catch { /* dùng nền tối */ }
+  try {
+    const photo = localStorage.getItem('thuchi.photo');
+    if (photo) document.documentElement.style.setProperty('--photo', 'url(' + photo + ')');
+    document.documentElement.dataset.scene = localStorage.getItem('thuchi.scene') || 'night';
+  } catch { /* dùng cảnh mặc định */ }
 </script>
 <style>
   :root {
@@ -41,11 +46,16 @@
     --bg: #f2f4fa; --card: #fff; --raise: #eef1f8; --press: #dce1ee; --line: #e8ebf3; --text: #171a2b; --muted: #5d6480;
     --bar: #4a5cff; --in: #0a8754; --out: #d13f2c; --bad: #c4322b; --warn: #946000;
   }
+  /* Hình nền phủ cả app: trời, mặt trời hoặc trăng, các lớp đồi */
+  html { --top: #121a4a; --sky: linear-gradient(#121a4a, #3a479c 200px, #7a78cc 330px); --orb: #fff3cf; --h1: #3b4796; --h2: #27317a; --h3: #171e57; }
+  html[data-scene="sunset"] { --top: #35206b; --sky: linear-gradient(#35206b, #8f3676 140px, #ee7f58 300px); --orb: #ffd98a; --h1: #8a3a78; --h2: #5e2a6b; --h3: #3a1d55; }
+  html[data-scene="forest"] { --top: #0c3b43; --sky: linear-gradient(#0c3b43, #1d6b69 160px, #7dbb9b 320px); --orb: #f6f3c8; --h1: #2b7668; --h2: #185550; --h3: #0d3b3c; }
+  html[data-scene="photo"] { --top: #14161f; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
   html { background: var(--bg); -webkit-text-size-adjust: 100%; }
   body {
-    margin: 0; background: var(--bg); color: var(--text); overscroll-behavior: none;
+    margin: 0; color: var(--text); overscroll-behavior: none;
     font: 400 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
   button, input { font: inherit; color: inherit; }
@@ -61,9 +71,15 @@
     padding: 0 16px calc(env(safe-area-inset-bottom) + 100px);
   }
   /* Dải màu giữ cho chữ trắng của thanh trạng thái iPhone luôn đọc được khi cuộn */
-  #home::before { content: ""; position: fixed; z-index: 1; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: #4b3df0; }
+  #home::before { content: ""; position: fixed; z-index: 1; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--top); }
   svg { width: 22px; height: 22px; }
-  .hero { --in: #4be3a4; --warn: #ffc04d; --bad: #ff9d94; position: relative; margin: 0 -16px; padding: calc(env(safe-area-inset-top) + 16px) 20px 22px; border-radius: 0 0 32px 32px; color: #fff; background: radial-gradient(90% 120% at 100% 100%, #e0459b 0, transparent 60%), linear-gradient(135deg, #4b3df0, #6a35e8 60%); }
+  .hero { --in: #4be3a4; --warn: #ffc04d; --bad: #ff9d94; position: relative; margin: 0 -16px; padding: calc(env(safe-area-inset-top) + 16px) 20px 22px; color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / .4); }
+  #wall { position: fixed; inset: 0; z-index: -1; background: var(--sky); }
+  #wall svg { width: 100%; height: 100%; stroke: none; }
+  html[data-scene="photo"] #wall { background: linear-gradient(rgb(0 0 0 / .5), rgb(0 0 0 / .25) 40%, rgb(0 0 0 / .45)), var(--photo) center / cover, #14161f; }
+  html[data-scene="photo"] #wall svg { display: none; }
+  html { --glass: rgb(16 19 34 / .8); }
+  html[data-theme="light"] { --glass: rgb(255 255 255 / .97); }
   .hero .label { font-size: 15px; opacity: .9; }
   #balance { display: block; margin-right: 40px; font-size: 40px; line-height: 1.15; font-weight: 700; letter-spacing: -.025em; overflow-wrap: anywhere; }
   #status { display: flex; align-items: flex-start; gap: 7px; padding: 4px 0 0; min-height: 28px; font-size: 14px; text-align: left; }
@@ -72,7 +88,7 @@
   #status[data-s="bad"]::before { background: var(--bad); }
   #openCfg { position: absolute; top: calc(env(safe-area-inset-top) + 14px); right: 16px; width: 44px; height: 44px; border-radius: 50%; background: rgb(255 255 255 / .16); display: grid; place-items: center; }
   .sums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; font-size: 14px; }
-  .sums div { padding: 10px 14px; border-radius: 18px; background: rgb(0 0 0 / .24); }
+  .sums div { padding: 10px 14px; border-radius: 18px; background: rgb(0 0 0 / .34); }
   .sums b { display: block; font-size: 17px; font-weight: 600; }
 
   .fab {
@@ -171,8 +187,8 @@
   #save:active { background: #3a4ae0; }
   #save:disabled { opacity: .6; cursor: default; }
 
-  #month h1 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; margin: 24px 2px 10px; }
-  .card { background: var(--card); border-radius: 24px; }
+  #month h1 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; margin: 14px 2px 10px; color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / .45); }
+  .card { background: var(--glass); border-radius: 24px; }
   .chart { padding: 16px 18px; }
   .chart + .chart { margin-top: 12px; }
   .cap { display: flex; justify-content: space-between; gap: 12px; }
@@ -192,7 +208,8 @@
   .cats .track i { display: block; height: 100%; min-width: 4px; border-radius: 3px; background: var(--c); }
   .day { display: flex; justify-content: space-between; gap: 12px; padding: 20px 2px 8px; font-size: 14px; color: var(--muted); }
   .day span:first-child { color: var(--text); font-weight: 600; }
-  .rows { background: var(--card); border-radius: 24px; padding: 4px 16px; }
+  .rows { background: var(--glass); border-radius: 24px; padding: 4px 16px; }
+  #monthList .day, #monthList .day span:first-child { color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / .5); }
   .rows li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 62px; padding: 9px 0; }
   .rows li + li { border-top: 1px solid var(--line); }
   .rows .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -207,7 +224,7 @@
   /* Cài đặt chiếm cả màn hình để không hở đáy trên iPhone */
   dialog { width: 100%; max-width: 480px; height: 100dvh; max-height: none; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 20px) 16px 24px; border: 0; background: var(--bg); color: var(--text); overflow-y: auto; }
   dialog::backdrop { background: var(--bg); }
-  dialog::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: #4b3df0; }
+  dialog::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--top); }
   dialog h1 { font-size: 24px; font-weight: 600; line-height: 1.25; margin-bottom: 6px; }
   dialog p { margin-bottom: 20px; color: var(--muted); }
   dialog label { display: block; margin-bottom: 16px; font-size: 15px; }
@@ -215,6 +232,12 @@
   .theme { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 6px 0 20px; padding: 4px; border-radius: 24px; }
   .theme button { min-height: 42px; border-radius: 20px; font-weight: 600; color: var(--muted); }
   .theme button[aria-pressed="true"] { background: var(--card); color: var(--text); }
+  .scenes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 20px; }
+  .scenes button, dialog .scenes label { display: grid; gap: 6px; justify-items: center; margin: 0; padding: 0; font-size: 13px; cursor: pointer; }
+  .scenes i { display: grid; place-items: center; width: 100%; height: 56px; border-radius: 14px; background: var(--raise) center / cover; color: var(--muted); }
+  .scenes [aria-pressed="true"] i { outline: 2.5px solid var(--bar); outline-offset: 2px; }
+  .scenes * { pointer-events: none; }
+  dialog .scenes input { position: absolute; width: 1px; height: 1px; opacity: 0; }
   dialog .row { display: flex; gap: 10px; }
   dialog .row button { flex: 1; min-height: 54px; border-radius: 27px; background: var(--raise); font-weight: 600; }
   dialog .row button.go { background: var(--brand); color: #fff; }
@@ -234,6 +257,16 @@
 </style>
 </head>
 <body>
+<div id="wall" aria-hidden="true">
+  <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice">
+    <g fill="#fff" opacity=".7"><circle cx="40" cy="46" r="1.200"/><circle cx="122" cy="24" r="1"/><circle cx="196" cy="60" r="1.300"/><circle cx="262" cy="30" r="1"/><circle cx="238" cy="128" r="1"/><circle cx="374" cy="150" r="1.200"/><circle cx="18" cy="140" r="1"/></g>
+    <circle cx="322" cy="140" r="22" fill="var(--orb)"/>
+    <path d="M0 262 58 206l52 38 74-78 66 70 52-44 88 66v584H0z" fill="var(--h1)"/>
+    <path d="M0 330q60-58 130-20t140-14 120-10v558H0z" fill="var(--h2)"/>
+    <path d="M0 520q90-60 190-16t200-30v370H0z" fill="var(--h3)"/>
+    <path d="M0 700q100-46 210-6t180-26v176H0z" fill="var(--top)"/>
+  </svg>
+</div>
 <main id="home">
   <header class="hero">
       <div class="label">Số dư</div>
@@ -339,6 +372,15 @@
     <label>Token
       <input id="cfgToken" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
     </label>
+    <div id="sceneLabel">Hình nền</div>
+    <div class="scenes" id="scenes" role="group" aria-labelledby="sceneLabel">
+      <button type="button" data-scene="night"><i style="background-image:linear-gradient(#121a4a,#6f6fc4)"></i>Đêm trăng</button>
+      <button type="button" data-scene="sunset"><i style="background-image:linear-gradient(#35206b,#8f3676,#ee7f58)"></i>Hoàng hôn</button>
+      <button type="button" data-scene="forest"><i style="background-image:linear-gradient(#0c3b43,#6fae8f)"></i>Rừng núi</button>
+      <label data-scene="photo"><i id="photoThumb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 4"/><circle cx="15.500" cy="9" r="1.500"/></svg></i>Ảnh của bạn
+        <input id="photo" type="file" accept="image/*">
+      </label>
+    </div>
     <div id="themeLabel">Màu nền</div>
     <div class="theme" id="theme" role="group" aria-labelledby="themeLabel">
       <button type="button" data-theme="dark">Tối</button>
@@ -983,6 +1025,42 @@
     if (url.hostname === 'script.google.com' && !url.pathname.endsWith('/exec')) return 'Link Google phải là link Web app, kết thúc bằng /exec.';
     return '';
   }
+  function setScene(name) {
+    document.documentElement.dataset.scene = name;
+    try { localStorage.setItem('thuchi.scene', name); } catch { /* chỉ mất lựa chọn hình */ }
+    $('scenes').querySelectorAll('[data-scene]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scene === name)));
+    const photo = document.documentElement.style.getPropertyValue('--photo');
+    if (photo) { $('photoThumb').style.backgroundImage = photo; $('photoThumb').replaceChildren(); }
+  }
+  $('scenes').addEventListener('click', (e) => { if (e.target.tagName === 'BUTTON') setScene(e.target.dataset.scene); });
+  // Ảnh được thu nhỏ rồi lưu trên máy này, không gửi đi đâu.
+  $('photo').addEventListener('change', async () => {
+    const file = $('photo').files[0];
+    $('photo').value = '';
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const scale = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      const data = canvas.toDataURL('image/jpeg', 0.78);
+      localStorage.setItem('thuchi.photo', data);
+      document.documentElement.style.setProperty('--photo', 'url(' + data + ')');
+      setScene('photo');
+      $('cfg').close();
+      toast('Đã đổi hình nền');
+    } catch {
+      toast('Không dùng được ảnh này, thử ảnh khác');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  });
+  setScene(document.documentElement.dataset.scene || 'night');
   function setTheme(name) {
     document.documentElement.dataset.theme = name;
     try { localStorage.setItem('thuchi.theme', name); } catch { /* chỉ mất lựa chọn màu */ }
