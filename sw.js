@@ -1,5 +1,5 @@
 // Đổi số phiên bản mỗi khi sửa index.html để máy đã cài nhận bản mới chắc chắn.
-const CACHE = 'thu-chi-v10';
+const CACHE = 'thu-chi-v11';
 const SHELL = [
   './',
   './index.html',
@@ -33,7 +33,8 @@ self.addEventListener('activate', (event) => {
 });
 
 async function fetchAndCache(request, cacheKey) {
-  const response = await fetch(request);
+  // Luôn hỏi lại máy chủ, không dùng bản trình duyệt nhớ tạm, để mở app là thấy bản mới
+  const response = await fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' });
   if (response.ok && response.type === 'basic' && !response.redirected) {
     const cache = await caches.open(CACHE);
     await cache.put(cacheKey, response.clone());
