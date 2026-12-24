@@ -32,6 +32,14 @@
 <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/heo-440x956-3.png">
 <script>
   // Áp màu nền đã chọn trước khi vẽ trang để không bị nháy
+  // Đo phần màn hình mà trang không phủ tới khi mở từ màn hình chính
+  const measure = () => {
+    const rest = screen.height - document.documentElement.clientHeight;
+    document.documentElement.classList.toggle('short', navigator.standalone === true && rest >= 20 && rest <= 120);
+  };
+  measure();
+  addEventListener('resize', measure);
+  addEventListener('pageshow', measure);
   // Giao diện heo đất thay bộ cũ: đưa về mặc định một lần, giữ ảnh nền riêng nếu có
   try {
     if (localStorage.getItem('thuchi.look') !== 'heo') {
@@ -60,7 +68,7 @@
     --brand: #4a1526; --on: #fff; --bar: #c93355; --in: #08754a; --out: #c4322b; --bad: #b82a24; --warn: #8a5800;
   }
   /* Hình nền phủ cả app: trời, mặt trời hoặc trăng, các lớp đồi */
-  html { --top: #ec6f88; --sky: linear-gradient(#ec6f88, #ff8fa3 130px); --ink: #3a1020; --panel: var(--bg); }
+  html { --top: #ec6f88; --sky: linear-gradient(#ec6f88 env(safe-area-inset-top), #ff8fa3 calc(env(safe-area-inset-top) + 120px)); --ink: #3a1020; --panel: var(--bg); }
   html[data-theme="dark"] { --top: #4a1526; --sky: #4a1526; --ink: #ffe9ed; }
   html:not([data-scene="heo"]) { --ink: #fff; --panel: rgb(31 17 23 / .84); }
   html[data-theme="light"]:not([data-scene="heo"]) { --panel: rgb(255 246 247 / .92); }
@@ -70,7 +78,14 @@
   html[data-scene="photo"] { --top: #14161f; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
-  html { background: var(--top); -webkit-text-size-adjust: 100%; }
+  html { --sab: env(safe-area-inset-bottom); }
+  /* iPhone đôi khi báo trang ngắn hơn màn hình: phần dư ở đáy đã thay cho khoảng trống của vạch Home */
+  html.short { --sab: 0px; }
+  html.short .dock, html.short #sheet { padding-bottom: 0; }
+  @media (min-width: 481px) { html:root { background: var(--top); } }
+  html:has(#sheet.open) { background: var(--card); }
+  html:has(#splash:not(.gone)) { background: #ff8fa3; }
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; }
   body {
     margin: 0; color: var(--text); overscroll-behavior: none;
     font: 400 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -116,7 +131,7 @@
   .sums div { padding: 10px 14px; border-radius: 18px; background: var(--raise); }
   .sums b { display: block; font-size: 19px; font-weight: 700; color: var(--text); }
 
-  .dock { position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto; padding: 26px 16px calc(max(env(safe-area-inset-bottom), 12px) + 4px); display: flex; gap: 10px; background: linear-gradient(transparent, var(--bg) 34px); pointer-events: none; }
+  .dock { position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto; padding: 26px 16px calc(max(var(--sab), 12px) + 4px); display: flex; gap: 10px; background: linear-gradient(transparent, var(--bg) 34px); pointer-events: none; }
   .dock button { min-height: 56px; border-radius: 28px; pointer-events: auto; }
   .fab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--brand); color: var(--on); font-size: 17px; font-weight: 600; }
   .fab svg { stroke-width: 2.4; }
@@ -150,7 +165,7 @@
   #shade { position: fixed; inset: 0; z-index: 2; background: rgb(0 0 0 / .6); opacity: 0; pointer-events: none; transition: opacity .3s; }
   #sheet {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; max-width: 480px; max-height: 100dvh; margin: 0 auto; overflow-y: auto; overscroll-behavior: contain;
-    padding: 0 16px max(env(safe-area-inset-bottom), 16px); border-radius: 30px 30px 0 0; background: var(--card); box-shadow: 0 60px 0 var(--card);
+    padding: 0 16px max(var(--sab), 16px); border-radius: 30px 30px 0 0; background: var(--card); box-shadow: 0 60px 0 var(--card);
     transform: translateY(100%); visibility: hidden; transition: transform .34s cubic-bezier(.2, .9, .3, 1), visibility 0s .34s;
   }
   #sheet.open { transform: none; visibility: visible; transition-delay: 0s; }
@@ -206,7 +221,7 @@
   #save:active { opacity: .85; }
   #save:disabled { opacity: .6; cursor: default; }
 
-  #month { flex: 1 0 auto; position: relative; padding: 20px 20px calc(env(safe-area-inset-bottom) + 112px); border-radius: 30px 30px 0 0; background: var(--panel); }
+  #month { flex: 1 0 auto; position: relative; padding: 20px 20px calc(var(--sab) + 112px); border-radius: 30px 30px 0 0; background: var(--panel); }
   #month h1 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
   .chart { margin-top: 26px; }
   .connect { padding: 14px 0; }
@@ -283,7 +298,7 @@
   #splash .body { transform-origin: 250px 440px; animation: gulp .5s .62s ease-out both; }
   #splash .coin { animation: drop .56s .12s cubic-bezier(.5, 0, .9, .6) both; }
   #splash b { position: absolute; left: 0; right: 0; top: calc(40% + 92px); font-size: 36px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; animation: rise .4s .72s ease-out both; }
-  #splash .by { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 30px); }
+  #splash .by { position: absolute; left: 0; right: 0; bottom: calc(var(--sab) + 30px); }
   #splash .by span { display: block; margin-bottom: 4px; font-size: 15px; color: #7a2f45; animation: rise .4s .85s ease-out both; }
   .sign { display: block; width: 190px; height: 58px; margin: 0 auto; overflow: visible; fill: currentColor; }
   #splash .sign use { animation: write .8s .95s ease-in-out both; }
