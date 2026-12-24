@@ -7,7 +7,7 @@
 <meta name="description" content="Ghi thu chi nhanh, lưu vào Google Sheets hoặc Excel OneDrive">
 <meta name="author" content="LV Nghĩa">
 <meta name="theme-color" content="#ff8fa3">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
@@ -32,42 +32,45 @@
 <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/heo-440x956-3.png">
 <script>
   // Áp màu nền đã chọn trước khi vẽ trang để không bị nháy
-  try { document.documentElement.dataset.theme = localStorage.getItem('thuchi.theme') || 'dark'; } catch { /* dùng nền tối */ }
+  // Giao diện heo đất thay bộ cũ: đưa về mặc định một lần, giữ ảnh nền riêng nếu có
+  try {
+    if (localStorage.getItem('thuchi.look') !== 'heo') {
+      if (localStorage.getItem('thuchi.scene') !== 'photo') localStorage.removeItem('thuchi.scene');
+      localStorage.removeItem('thuchi.theme');
+      localStorage.setItem('thuchi.look', 'heo');
+    }
+    document.documentElement.dataset.theme = localStorage.getItem('thuchi.theme') || 'light';
+  } catch { document.documentElement.dataset.theme = 'light'; }
   try {
     const photo = localStorage.getItem('thuchi.photo');
     if (photo) document.documentElement.style.setProperty('--photo', 'url(' + photo + ')');
-    document.documentElement.dataset.scene = localStorage.getItem('thuchi.scene') || 'night';
-  } catch { /* dùng cảnh mặc định */ }
+    document.documentElement.dataset.scene = localStorage.getItem('thuchi.scene') || 'heo';
+  } catch { document.documentElement.dataset.scene = 'heo'; }
 </script>
 <style>
   :root {
-    --bg: #0d0f18;
-    --card: #181b28;
-    --raise: #242838;
-    --press: #353b50;
-    --line: #282d3e;
-    --text: #f7f8fc;
-    --muted: #a6adc2;
-    --brand: #4a5cff;
-    --bar: #7d8bff;
-    --in: #3ddc97;
-    --out: #ff8b7a;
-    --bad: #ff8a80;
-    --warn: #ffc04d;
+    color-scheme: dark;
+    --bg: #1f1117; --card: #2c1a21; --raise: #3a232c; --press: #5a3946; --line: #3b252e; --field: #8a6573; --text: #fff3f5; --muted: #cda9b4;
+    --brand: #ff8fa3; --on: #3a1020; --bar: #ff9db0; --in: #5fd9a3; --out: #ffa08f; --bad: #ff9d94; --warn: #ffc65c;
     --key-h: 52px;
   }
   html[data-theme="light"] {
-    --bg: #f2f4fa; --card: #fff; --raise: #eef1f8; --press: #dce1ee; --line: #e8ebf3; --text: #171a2b; --muted: #5d6480;
-    --bar: #4a5cff; --in: #0a8754; --out: #d13f2c; --bad: #c4322b; --warn: #946000;
+    color-scheme: light;
+    --bg: #fff6f7; --card: #fff; --raise: #ffe8ec; --press: #ffcbd4; --line: #f8dfe4; --field: #b98a97; --text: #3a1020; --muted: #82505f;
+    --brand: #4a1526; --on: #fff; --bar: #c93355; --in: #08754a; --out: #c4322b; --bad: #b82a24; --warn: #8a5800;
   }
   /* Hình nền phủ cả app: trời, mặt trời hoặc trăng, các lớp đồi */
-  html { --top: #121a4a; --sky: linear-gradient(#121a4a, #3a479c 200px, #7a78cc 330px); --orb: #fff3cf; --h1: #3b4796; --h2: #27317a; --h3: #171e57; }
+  html { --top: #ec6f88; --sky: linear-gradient(#ec6f88, #ff8fa3 130px); --ink: #3a1020; --panel: var(--bg); }
+  html[data-theme="dark"] { --top: #4a1526; --sky: #4a1526; --ink: #ffe9ed; }
+  html:not([data-scene="heo"]) { --ink: #fff; --panel: rgb(31 17 23 / .84); }
+  html[data-theme="light"]:not([data-scene="heo"]) { --panel: rgb(255 246 247 / .92); }
+  html[data-scene="night"] { --top: #121a4a; --sky: linear-gradient(#121a4a, #3a479c 200px, #7a78cc 330px); --orb: #fff3cf; --h1: #3b4796; --h2: #27317a; --h3: #171e57; }
   html[data-scene="sunset"] { --top: #35206b; --sky: linear-gradient(#35206b, #8f3676 140px, #ee7f58 300px); --orb: #ffd98a; --h1: #8a3a78; --h2: #5e2a6b; --h3: #3a1d55; }
   html[data-scene="forest"] { --top: #0c3b43; --sky: linear-gradient(#0c3b43, #1d6b69 160px, #7dbb9b 320px); --orb: #f6f3c8; --h1: #2b7668; --h2: #185550; --h3: #0d3b3c; }
   html[data-scene="photo"] { --top: #14161f; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
-  html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+  html { background: var(--top); -webkit-text-size-adjust: 100%; }
   body {
     margin: 0; color: var(--text); overscroll-behavior: none;
     font: 400 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -81,42 +84,44 @@
   .num { font-variant-numeric: tabular-nums; }
 
   #home {
-    max-width: 480px; height: 100dvh; margin: 0 auto; overflow-y: auto;
-    padding: 0 16px calc(env(safe-area-inset-bottom) + 100px);
+    max-width: 480px; height: 100dvh; margin: 0 auto; overflow-y: auto; display: flex; flex-direction: column;
   }
   /* Dải màu giữ cho chữ trắng của thanh trạng thái iPhone luôn đọc được khi cuộn */
   #home::before { content: ""; position: fixed; z-index: 1; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--top); }
   svg { width: 22px; height: 22px; }
-  .hero { --in: #4be3a4; --warn: #ffc04d; --bad: #ff9d94; position: relative; margin: 0 -16px; padding: calc(env(safe-area-inset-top) + 16px) 20px 22px; color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / .4); }
+  .hero { flex: none; position: relative; padding: calc(env(safe-area-inset-top) + 16px) 20px 62px; color: var(--ink); --in: var(--ink); --warn: var(--ink); --bad: var(--ink); }
+  html:not([data-scene="heo"]) .hero { text-shadow: 0 1px 6px rgb(0 0 0 / .5); }
+  .hero .pig { position: absolute; right: 10px; bottom: -21px; width: 150px; height: 150px; stroke: none; overflow: visible; }
+  .hero .body { transform-origin: 250px 440px; }
+  .hero .coin { opacity: 0; }
+  .pig.in .coin { animation: drop .55s cubic-bezier(.5, 0, .9, .6), seen .55s; }
+  .pig.in .body { animation: gulp .5s .5s ease-out; }
+  .pig.out .coin { animation: drop .6s cubic-bezier(.1, .4, .5, 1) reverse, seen .6s; }
+  .pig.out .body { animation: gulp .5s ease-out; }
+  @keyframes seen { 0%, 100% { opacity: 1; } }
   #wall { position: fixed; inset: 0; z-index: -1; background: var(--sky); }
+  html:not([data-scene="heo"], [data-scene="photo"]) #wall { max-width: 480px; margin: 0 auto; }
+  html[data-scene="heo"] #wall svg { display: none; }
   #wall svg { width: 100%; height: 100%; stroke: none; }
   html[data-scene="photo"] #wall { background: linear-gradient(rgb(0 0 0 / .5), rgb(0 0 0 / .25) 40%, rgb(0 0 0 / .45)), var(--photo) center / cover, #14161f; }
   html[data-scene="photo"] #wall svg { display: none; }
-  html { --glass: rgb(16 19 34 / .8); }
-  html[data-theme="light"] { --glass: rgb(255 255 255 / .97); }
   .hero .label { font-size: 15px; opacity: .9; }
   #balance { display: block; margin-right: 40px; font-size: 40px; line-height: 1.15; font-weight: 700; letter-spacing: -.025em; overflow-wrap: anywhere; }
   #status { display: flex; align-items: flex-start; gap: 7px; padding: 4px 0 0; min-height: 28px; font-size: 14px; text-align: left; }
   #status::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--in); }
   #status[data-s="wait"]::before { background: var(--warn); }
   #status[data-s="bad"]::before { background: var(--bad); }
-  #openCfg { position: absolute; top: calc(env(safe-area-inset-top) + 14px); right: 16px; width: 44px; height: 44px; border-radius: 50%; background: rgb(255 255 255 / .16); display: grid; place-items: center; }
-  .sums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; font-size: 14px; }
-  .sums div { padding: 10px 14px; border-radius: 18px; background: rgb(0 0 0 / .34); }
-  .sums b { display: block; font-size: 17px; font-weight: 600; }
+  #openCfg { position: absolute; top: calc(env(safe-area-inset-top) + 14px); right: 16px; width: 44px; height: 44px; border-radius: 50%; background: rgb(255 255 255 / .3); display: grid; place-items: center; }
+  .sums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--muted); }
+  .sums div { padding: 10px 14px; border-radius: 18px; background: var(--raise); }
+  .sums b { display: block; font-size: 19px; font-weight: 700; color: var(--text); }
 
-  .fab {
-    position: fixed; left: 50%; bottom: calc(max(env(safe-area-inset-bottom), 12px) + 4px); transform: translateX(-50%); z-index: 1;
-    display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 0 26px 0 20px; border-radius: 29px;
-    background: var(--brand); color: #fff; font-size: 17px; font-weight: 600; white-space: nowrap; box-shadow: 0 8px 24px rgb(40 30 160 / .45);
-  }
+  .dock { position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto; padding: 26px 16px calc(max(env(safe-area-inset-bottom), 12px) + 4px); display: flex; gap: 10px; background: linear-gradient(transparent, var(--bg) 34px); pointer-events: none; }
+  .dock button { min-height: 56px; border-radius: 28px; pointer-events: auto; }
+  .fab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--brand); color: var(--on); font-size: 17px; font-weight: 600; }
   .fab svg { stroke-width: 2.4; }
-  .fab:active { background: #3a4ae0; }
-
-  .find-btn {
-    position: fixed; z-index: 1; bottom: calc(max(env(safe-area-inset-bottom), 12px) + 4px); right: max(16px, 50vw - 224px);
-    width: 58px; height: 58px; border-radius: 50%; background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / .35), inset 0 0 0 1px var(--press); display: grid; place-items: center;
-  }
+  .fab:active { opacity: .85; }
+  .find-btn { width: 56px; padding: 0; background: var(--press); display: grid; place-items: center; }
 
   /* Trang tìm theo ngày */
   .top { display: flex; justify-content: space-between; align-items: center; }
@@ -131,8 +136,8 @@
   .cal button small { height: 15px; font-size: 11px; color: var(--muted); pointer-events: none; }
   .cal button.today { box-shadow: inset 0 0 0 1.5px var(--bar); }
   .cal button.mid { background: var(--raise); border-radius: 0; }
-  .cal button.pick { background: var(--brand); color: #fff; font-weight: 600; }
-  .cal button.pick small { color: #fff; }
+  .cal button.pick { background: var(--brand); color: var(--on); font-weight: 600; }
+  .cal button.pick small { color: var(--on); }
   .cal button:disabled { opacity: .35; cursor: default; }
   #find .field { margin: 12px 0 0; background: var(--card); }
   #find .field input { color: var(--text); height: 48px; margin: 0; padding: 0; border: 0; outline: 0; background: none; }
@@ -151,7 +156,7 @@
   #sheet.open { transform: none; visibility: visible; transition-delay: 0s; }
   #shade.open { opacity: 1; pointer-events: auto; }
   .grab { display: grid; place-items: center; width: 100%; height: 28px; touch-action: none; }
-  .grab::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: #565b69; }
+  .grab::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: var(--press); }
   #sheet .seg, #sheet .field, #sheet .quick button, .theme { background: var(--raise); }
 
   #entry { display: flex; flex-direction: column; }
@@ -197,14 +202,18 @@
   .pad button.small { font-size: 20px; }
   .pad button:active, .quick button:active, .chips button:active { background: var(--press); }
   .pad svg { width: 26px; height: 26px; pointer-events: none; }
-  #save { flex: none; min-height: 56px; border-radius: 28px; background: var(--brand); color: #fff; font-size: 17px; font-weight: 600; }
-  #save:active { background: #3a4ae0; }
+  #save { flex: none; min-height: 56px; border-radius: 28px; background: var(--brand); color: var(--on); font-size: 17px; font-weight: 600; }
+  #save:active { opacity: .85; }
   #save:disabled { opacity: .6; cursor: default; }
 
-  #month h1 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; margin: 14px 2px 10px; color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / .45); }
-  .card { background: var(--glass); border-radius: 24px; }
-  .chart { padding: 16px 18px; }
-  .chart + .chart { margin-top: 12px; }
+  #month { flex: 1 0 auto; position: relative; padding: 20px 20px calc(env(safe-area-inset-bottom) + 112px); border-radius: 30px 30px 0 0; background: var(--panel); }
+  #month h1 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+  .chart { margin-top: 26px; }
+  .connect { padding: 14px 0; }
+  .connect h2 { max-width: 15em; font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -.015em; text-wrap: balance; }
+  .connect p { margin: 8px 0 18px; color: var(--muted); }
+  .connect button { display: block; width: 100%; min-height: 56px; margin-top: 10px; border-radius: 28px; background: var(--raise); font-weight: 600; }
+  .connect button.go { background: var(--brand); color: var(--on); }
   .cap { display: flex; justify-content: space-between; gap: 12px; }
   .cap h2 { font-size: 16px; font-weight: 600; }
   .cap span { font-size: 14px; color: var(--muted); }
@@ -220,10 +229,8 @@
   .cats .in-row .num { font-weight: 600; }
   .cats .track { display: block; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--raise); }
   .cats .track i { display: block; height: 100%; min-width: 4px; border-radius: 3px; background: var(--c); }
-  .day { display: flex; justify-content: space-between; gap: 12px; padding: 20px 2px 8px; font-size: 14px; color: var(--muted); }
+  .day { display: flex; justify-content: space-between; gap: 12px; padding: 26px 0 4px; font-size: 14px; color: var(--muted); }
   .day span:first-child { color: var(--text); font-weight: 600; }
-  .rows { background: var(--glass); border-radius: 24px; padding: 4px 16px; }
-  #monthList .day, #monthList .day span:first-child { color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / .5); }
   .rows li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 62px; padding: 9px 0; }
   .rows li + li { border-top: 1px solid var(--line); }
   .rows .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -242,27 +249,27 @@
   dialog h1 { font-size: 24px; font-weight: 600; line-height: 1.25; margin-bottom: 6px; }
   dialog p { margin-bottom: 20px; color: var(--muted); }
   dialog label { display: block; margin-bottom: 16px; font-size: 15px; }
-  dialog input { display: block; width: 100%; height: 50px; margin-top: 6px; padding: 0 14px; border: 1px solid #56627a; border-radius: 16px; background: var(--card); font-size: 16px; }
+  dialog input { display: block; width: 100%; height: 50px; margin-top: 6px; padding: 0 14px; border: 1px solid var(--field); border-radius: 16px; background: var(--card); font-size: 16px; }
   .theme { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 6px 0 20px; padding: 4px; border-radius: 24px; }
   .theme button { min-height: 42px; border-radius: 20px; font-weight: 600; color: var(--muted); }
   .theme button[aria-pressed="true"] { background: var(--card); color: var(--text); }
   dialog .copy { width: 100%; min-height: 48px; margin: 0 0 20px; border-radius: 24px; color: var(--bar); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--press); }
-  .scenes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 20px; }
-  .scenes button, dialog .scenes label { display: grid; gap: 6px; justify-items: center; margin: 0; padding: 0; font-size: 13px; cursor: pointer; }
-  .scenes i { display: grid; place-items: center; width: 100%; height: 56px; border-radius: 14px; background: var(--raise) center / cover; color: var(--muted); }
+  .scenes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 8px 0 20px; }
+  .scenes button, dialog .scenes label { display: grid; gap: 6px; justify-items: center; margin: 0; padding: 0; font-size: 13px; text-align: center; cursor: pointer; }
+  .scenes i { display: grid; place-items: center; width: 100%; height: 52px; border-radius: 14px; background: var(--raise) center / cover; color: var(--muted); }
   .scenes [aria-pressed="true"] i { outline: 2.5px solid var(--bar); outline-offset: 2px; }
   .scenes * { pointer-events: none; }
   dialog .scenes input { position: absolute; width: 1px; height: 1px; opacity: 0; }
   dialog .row { display: flex; gap: 10px; }
   dialog .row button { flex: 1; min-height: 54px; border-radius: 27px; background: var(--raise); font-weight: 600; }
-  dialog .row button.go { background: var(--brand); color: #fff; }
+  dialog .row button.go { background: var(--brand); color: var(--on); }
   dialog .row button:disabled { opacity: .6; }
   #cfgMsg { min-height: 23px; color: var(--text); overflow-wrap: anywhere; }
   #cfgMsg.err { color: var(--bad); }
 
   #toast {
     position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 8px); transform: translate(-50%, -250%);
-    width: max-content; max-width: calc(100vw - 32px); padding: 13px 20px; border-radius: 24px; background: #171a2b; color: #fff; box-shadow: 0 6px 24px rgb(0 0 0 / .4);
+    width: max-content; max-width: calc(100vw - 32px); padding: 13px 20px; border-radius: 24px; background: #3a1020; color: #fff; box-shadow: 0 6px 24px rgb(0 0 0 / .4);
     font-size: 15px; font-weight: 600; text-align: center; transition: transform .25s; pointer-events: none; z-index: 5;
   }
   #toast.on { transform: translate(-50%, 0); }
@@ -320,22 +327,30 @@
 </div>
 <main id="home">
   <header class="hero">
-      <div class="label">Số dư</div>
+      <div class="label" id="balanceLabel">Số dư</div>
       <output class="num" id="balance">0 ₫</output>
       <button id="status" type="button">Đang tải…</button>
     <button id="openCfg" type="button" aria-label="Cài đặt kết nối">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
     </button>
-    <div class="sums"><div>Đã chi<b class="num" id="monthOut"></b></div><div>Đã thu<b class="num" id="monthIn"></b></div></div>
+    <svg class="pig" id="pig" viewBox="0 0 512 512" aria-hidden="true"><clipPath id="slit"><path d="M0-600h512v800H0z"/></clipPath><g class="body"><path d="M168 372v44M330 372v44" stroke="#fff" stroke-width="50" stroke-linecap="round"/><ellipse cx="250" cy="288" rx="152" ry="116" fill="#fff"/><path d="M316 204l58-42q9-5 10 5l3 86z" fill="#fff"/><path d="M341 206l28-20 2 40z" fill="#ffb3c0"/><rect x="368" y="256" width="66" height="76" rx="28" fill="#fff"/><path d="M208 200h96" stroke="#4a1526" stroke-width="16" stroke-linecap="round"/><circle cx="332" cy="262" r="13" fill="#4a1526"/><ellipse cx="322" cy="304" rx="21" ry="14" fill="#ffc2cc"/><circle cx="408" cy="284" r="7" fill="#ff8fa3"/><circle cx="408" cy="306" r="7" fill="#ff8fa3"/><path d="M100 268q-44-6-34-44t38-6" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round"/></g><g clip-path="url(#slit)"><circle class="coin" cx="256" cy="112" r="40" fill="#ffd34d" stroke="#e5a91c" stroke-width="9"/></g></svg>
   </header>
 
   <section id="month" aria-labelledby="monthTitle">
-    <h1 id="monthTitle"></h1>
-    <div class="chart card">
+    <div class="connect" id="connect" hidden>
+      <h2>Nối với Google Sheet để bắt đầu</h2>
+      <p>Số dư và các khoản của bạn sẽ hiện ở đây.</p>
+      <button class="go" id="pasteBtn" type="button">Dán kết nối đã chép</button>
+      <button id="connectBtn" type="button">Tự nhập link và token</button>
+    </div>
+    <div id="sums"><h1 id="monthTitle"></h1>
+      <div class="sums"><div>Đã chi<b class="num" id="monthOut"></b></div><div>Đã thu<b class="num" id="monthIn"></b></div></div>
+    </div>
+    <div class="chart" id="weekCard">
       <div class="cap"><h2>7 ngày gần đây</h2><span class="num" id="weekSum"></span></div>
       <ul class="bars num" id="bars"></ul>
     </div>
-    <div class="chart card" id="catCard">
+    <div class="chart" id="catCard">
       <div class="cap"><h2>Tiền đi đâu</h2><span id="catNote"></span></div>
       <ul class="cats" id="cats"></ul>
     </div>
@@ -344,12 +359,14 @@
 
 </main>
 
+<div class="dock" id="dock">
 <button class="fab" id="openSheet" type="button">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ghi khoản mới
 </button>
 <button class="find-btn" id="openFind" type="button" aria-label="Xem và tìm theo ngày">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10V6H4v14h7M4 10h16M8 3v4M16 3v4M19.500 19.500 22 22"/><circle cx="17" cy="17" r="3.500"/></svg>
 </button>
+</div>
 <div id="shade"></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-label="Ghi khoản mới">
   <button class="grab" id="grab" type="button" aria-label="Đóng bảng nhập"></button>
@@ -427,10 +444,11 @@
     <button class="copy" id="cfgCopy" type="button">Chép kết nối cho app Hôm nay ăn gì</button>
     <div id="sceneLabel">Hình nền</div>
     <div class="scenes" id="scenes" role="group" aria-labelledby="sceneLabel">
+      <button type="button" data-scene="heo"><i style="background:#ff8fa3"></i>Heo đất</button>
       <button type="button" data-scene="night"><i style="background-image:linear-gradient(#121a4a,#6f6fc4)"></i>Đêm trăng</button>
       <button type="button" data-scene="sunset"><i style="background-image:linear-gradient(#35206b,#8f3676,#ee7f58)"></i>Hoàng hôn</button>
       <button type="button" data-scene="forest"><i style="background-image:linear-gradient(#0c3b43,#6fae8f)"></i>Rừng núi</button>
-      <label data-scene="photo"><i id="photoThumb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 4"/><circle cx="15.500" cy="9" r="1.500"/></svg></i>Ảnh của bạn
+      <label data-scene="photo"><i id="photoThumb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 4"/><circle cx="15.500" cy="9" r="1.500"/></svg></i>Ảnh riêng
         <input id="photo" type="file" accept="image/*">
       </label>
     </div>
@@ -718,7 +736,7 @@
     const wait = waiting ? `${waiting} khoản chờ gửi` : '';
     let state = 'ok';
     let text = 'Đã đồng bộ';
-    if (!cfg) { state = 'bad'; text = 'Chưa nối bảng tính, chạm để cài đặt'; }
+    if (!cfg) { state = 'bad'; text = 'Chưa nối bảng tính'; }
     else if (!navigator.onLine) { state = 'wait'; text = wait ? `Mất mạng, ${wait}` : 'Mất mạng'; }
     else if (lastError && !running) { state = 'bad'; text = lastError.message + (wait ? ` Còn ${wait}.` : ''); }
     else if (waiting) { state = 'wait'; text = running ? 'Đang gửi…' : wait; }
@@ -733,7 +751,13 @@
     $('monthIn').textContent = money(total(month, 1));
     const days = [...new Set(month.map((t) => t.day))].sort().reverse();
     $('monthList').replaceChildren(...days.flatMap((day) => dayBlock(day, today, month.filter((t) => t.day === day))));
-    if (!days.length) $('monthList').append(el('p', 'empty', 'Tháng này chưa có khoản nào. Khoản bạn lưu sẽ hiện tại đây.'));
+    $('connect').hidden = Boolean(cfg);
+    const fresh = !cfg && !days.length;
+    $('sums').hidden = $('dock').hidden = fresh;
+    $('balanceLabel').textContent = fresh ? 'Thu Chi' : 'Số dư';
+    if (fresh) $('balance').textContent = 'Xin chào';
+    $('weekCard').hidden = !days.length;
+    if (cfg && !days.length) $('monthList').append(el('p', 'empty', 'Tháng này chưa có khoản nào. Bấm Ghi khoản mới để thêm.'));
     if (!reasonEl.value) renderChips();
   }
 
@@ -930,6 +954,7 @@
         await Promise.race([sync(), new Promise((r) => setTimeout(r, BUTTON_WAIT_MS))]);
       }
       openSheet(false);
+      feedPig(item.type === 'chi' ? 'out' : 'in');
       const left = getQueue().find((t) => t.id === item.id);
       if (!left) toast('Đã lưu ' + signed(item.type === 'chi' ? -amount : amount) + (savedDay ? ' vào ngày ' + shortDay(savedDay) : ''));
       else if (left.error) toast('Bảng tính từ chối giao dịch này, xem dòng báo lỗi');
@@ -942,13 +967,20 @@
   });
 
   // ---------- Bảng nhập ----------
+  // Khoản thu thì xu rơi vào heo, khoản chi thì xu bay ra
+  function feedPig(way) {
+    const pig = $('pig');
+    pig.classList.remove('in', 'out');
+    setTimeout(() => pig.classList.add(way), 260);
+    setTimeout(() => pig.classList.remove(way), 1500);
+  }
   function openSheet(open) {
     $('sheet').classList.toggle('open', open);
     $('shade').classList.toggle('open', open);
     $('sheet').inert = !open;
     $('home').inert = $('openSheet').inert = $('openFind').inert = open;
     if (open) amountEl.focus({ preventScroll: true });
-    else $('openSheet').focus({ preventScroll: true });
+    else $('openSheet').focus({ preventScroll: true, focusVisible: false });
   }
   $('openSheet').onclick = () => openSheet(true);
   $('shade').onclick = () => openSheet(false);
@@ -1114,15 +1146,16 @@
       URL.revokeObjectURL(url);
     }
   });
-  setScene(document.documentElement.dataset.scene || 'night');
+  setScene(document.documentElement.dataset.scene || 'heo');
   function setTheme(name) {
     document.documentElement.dataset.theme = name;
     try { localStorage.setItem('thuchi.theme', name); } catch { /* chỉ mất lựa chọn màu */ }
     $('theme').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === name)));
   }
   $('theme').addEventListener('click', (e) => { if (e.target.dataset.theme) setTheme(e.target.dataset.theme); });
-  setTheme(document.documentElement.dataset.theme || 'dark');
-  $('openCfg').onclick = openCfg;
+  setTheme(document.documentElement.dataset.theme || 'light');
+  $('openCfg').onclick = $('connectBtn').onclick = openCfg;
+  $('pasteBtn').onclick = () => { openCfg(); $('cfgPaste').click(); };
   $('cfgCopy').onclick = async () => {
     const cfg = getCfg();
     const say = (text) => { $('cfgMsg').textContent = text; $('cfgMsg').className = ''; };
@@ -1188,7 +1221,7 @@
   setDay('');
   setAmount('');
   render();
-  openSheet(true); // mở app là nhập được ngay
+  if (getCfg()) openSheet(true); // đã nối thì mở app là nhập được ngay
   wake();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((err) => console.warn('Service worker:', err));
