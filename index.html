@@ -441,7 +441,7 @@
     <label>Token
       <input id="cfgToken" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
     </label>
-    <button class="copy" id="cfgCopy" type="button">Chép kết nối cho app Hôm nay ăn gì</button>
+    <button class="copy" id="cfgCopy" type="button">Chép kết nối</button>
     <div id="sceneLabel">Hình nền</div>
     <div class="scenes" id="scenes" role="group" aria-labelledby="sceneLabel">
       <button type="button" data-scene="heo"><i style="background:#ff8fa3"></i>Heo đất</button>
@@ -1162,7 +1162,7 @@
     if (!cfg) return say('Nối bảng tính trước, rồi mới chép được.');
     try {
       await navigator.clipboard.writeText(JSON.stringify(cfg));
-      say('Đã chép kết nối. Mở app cần nối và bấm nút dán.');
+      say('Đã chép. Trên máy cần nối, mở Thu Chi và bấm Dán kết nối đã chép.');
     } catch {
       say('Máy không cho chép tự động. Hãy chép link API và token ở trên.');
     }
