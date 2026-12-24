@@ -1,5 +1,5 @@
 // Đổi số phiên bản mỗi khi sửa index.html.
-const CACHE = 'an-gi-v1';
+const CACHE = 'an-gi-v2';
 const SHELL = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
