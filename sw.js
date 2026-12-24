@@ -1,5 +1,5 @@
 // Đổi số phiên bản mỗi khi sửa index.html để máy đã cài nhận bản mới chắc chắn.
-const CACHE = 'thu-chi-v6';
+const CACHE = 'thu-chi-v7';
 const SHELL = [
   './',
   './index.html',
@@ -66,5 +66,7 @@ self.addEventListener('fetch', (event) => {
   // Không can thiệp vào API: khác tên miền, không phải GET, hoặc /api/.
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (url.pathname.includes('/api/')) return;
+  // App "Hôm nay ăn gì" có service worker riêng.
+  if (url.pathname.includes('/an-gi/')) return;
   event.respondWith(request.mode === 'navigate' ? openPage(event) : openAsset(event));
 });

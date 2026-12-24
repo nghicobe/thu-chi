@@ -232,6 +232,7 @@
   .theme { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 6px 0 20px; padding: 4px; border-radius: 24px; }
   .theme button { min-height: 42px; border-radius: 20px; font-weight: 600; color: var(--muted); }
   .theme button[aria-pressed="true"] { background: var(--card); color: var(--text); }
+  dialog .copy { width: 100%; min-height: 48px; margin: 0 0 20px; border-radius: 24px; color: var(--bar); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--press); }
   .scenes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 20px; }
   .scenes button, dialog .scenes label { display: grid; gap: 6px; justify-items: center; margin: 0; padding: 0; font-size: 13px; cursor: pointer; }
   .scenes i { display: grid; place-items: center; width: 100%; height: 56px; border-radius: 14px; background: var(--raise) center / cover; color: var(--muted); }
@@ -372,6 +373,7 @@
     <label>Token
       <input id="cfgToken" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
     </label>
+    <button class="copy" id="cfgCopy" type="button">Chép kết nối cho app Hôm nay ăn gì</button>
     <div id="sceneLabel">Hình nền</div>
     <div class="scenes" id="scenes" role="group" aria-labelledby="sceneLabel">
       <button type="button" data-scene="night"><i style="background-image:linear-gradient(#121a4a,#6f6fc4)"></i>Đêm trăng</button>
@@ -1069,6 +1071,17 @@
   $('theme').addEventListener('click', (e) => { if (e.target.dataset.theme) setTheme(e.target.dataset.theme); });
   setTheme(document.documentElement.dataset.theme || 'dark');
   $('openCfg').onclick = openCfg;
+  $('cfgCopy').onclick = async () => {
+    const cfg = getCfg();
+    const say = (text) => { $('cfgMsg').textContent = text; $('cfgMsg').className = ''; };
+    if (!cfg) return say('Nối bảng tính trước, rồi mới chép được.');
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(cfg));
+      say('Đã chép. Mở app Hôm nay ăn gì và bấm "Dán từ app Thu Chi".');
+    } catch {
+      say('Máy không cho chép tự động. Hãy chép link API và token ở trên.');
+    }
+  };
   $('cfgClose').onclick = () => $('cfg').close();
   $('status').onclick = () => (!getCfg() || (lastError && lastError.kind === 'auth') ? openCfg() : sync());
   $('cfgForm').addEventListener('submit', async (e) => {
