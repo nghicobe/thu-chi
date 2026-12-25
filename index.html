@@ -212,7 +212,7 @@
 
   .quick { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .quick button { min-height: 40px; border-radius: 20px; font-size: 15px; font-weight: 600; }
-  .pad { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: var(--key-h); margin: 4px 0; }
+  .pad { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: var(--key-h); margin: 4px 0; touch-action: none; }
   .pad button { border-radius: 26px; font-size: 27px; font-weight: 500; padding: 0; display: grid; place-items: center; }
   .pad button.small { font-size: 20px; }
   .pad button:active, .quick button:active, .chips button:active { background: var(--press); }
@@ -847,23 +847,36 @@
     if (e.key === 'Enter') { e.preventDefault(); reasonEl.focus(); }
   });
 
+  // Nhận phím ngay khi ngón tay chạm xuống. Chờ sự kiện click thì iPhone bỏ mất phím
+  // khi bấm nhanh bằng hai ngón hoặc khi ngón tay trượt nhẹ.
   let holdTimer = 0;
-  let held = false;
+  let touched = { key: '', at: 0 };
+  function pressKey(k) {
+    if (document.activeElement === reasonEl) reasonEl.blur();
+    if (k === 'del') setAmount(digits().slice(0, -1));
+    else append(k);
+  }
   $('pad').addEventListener('pointerdown', (e) => {
+    const k = e.target.dataset.k;
+    if (!k || e.button > 0) return;
     clearTimeout(holdTimer);
-    held = false;
-    if (e.target.dataset.k === 'del') holdTimer = setTimeout(() => { held = true; setAmount(''); }, 500);
+    touched = { key: k, at: Date.now() };
+    pressKey(k);
+    if (k === 'del') holdTimer = setTimeout(() => setAmount(''), 500);
   });
-  for (const name of ['pointerup', 'pointercancel', 'pointerleave']) $('pad').addEventListener(name, () => clearTimeout(holdTimer));
+  for (const name of ['pointerup', 'pointercancel', 'pointerleave']) $('pad').addEventListener(name, () => { clearTimeout(holdTimer); touched.at = Date.now(); });
   $('pad').addEventListener('contextmenu', (e) => e.preventDefault());
+  // Click chỉ còn dùng cho bàn phím rời và trình đọc màn hình; bỏ qua click đi kèm lần chạm vừa xử lý
   $('pad').addEventListener('click', (e) => {
     const k = e.target.dataset.k;
-    if (!k) return;
-    if (document.activeElement === reasonEl) reasonEl.blur();
-    if (k !== 'del') append(k);
-    else if (!held) setAmount(digits().slice(0, -1));
-    held = false;
+    if (k && (e.detail === 0 || Date.now() - touched.at > 700)) pressKey(k);
   });
+  // Bàn phím chữ của iPhone đóng lại có thể để trang bị đẩy lệch, làm chạm phím này trúng phím khác
+  const settle = () => {
+    if (!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) || document.activeElement === amountEl) scrollTo(0, 0);
+  };
+  document.addEventListener('focusout', () => { setTimeout(settle, 50); setTimeout(settle, 400); });
+  if (window.visualViewport) visualViewport.addEventListener('resize', settle);
   $('quick').addEventListener('click', (e) => {
     const add = Number(e.target.dataset.add);
     if (!add) return;
